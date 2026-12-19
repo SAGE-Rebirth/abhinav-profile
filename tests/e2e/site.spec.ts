@@ -109,7 +109,7 @@ test('with reduced motion the city follows the hole without a pinned scroll', as
   await context.close();
 });
 
-test('every internal link leads somewhere', async ({ page, request }, info) => {
+test('every internal link leads somewhere', async ({ page, request, baseURL }, info) => {
   test.skip(info.project.name !== 'desktop', 'links are the same on every device');
   const seen = new Set<string>();
   for (const path of PAGES) {
@@ -117,7 +117,7 @@ test('every internal link leads somewhere', async ({ page, request }, info) => {
     for (const href of await page
       .locator('a[href]')
       .evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href))) {
-      if (href.startsWith('http://127.0.0.1')) seen.add(href.split('#')[0] ?? href);
+      if (baseURL && href.startsWith(baseURL)) seen.add(href.split('#')[0] ?? href);
     }
   }
   expect(seen.size).toBeGreaterThan(25);
