@@ -103,6 +103,7 @@ jobs:
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: ${{ env.SITE || 'dist' }}
+          retention-days: 90 # rollback.yml puts these files back
 
   deploy:
     name: Publish

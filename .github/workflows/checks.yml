@@ -18,6 +18,8 @@ jobs:
         with:
           persist-credentials: false
       - run: bash .github/scripts/in-image.sh app 'npm run lint && npm run check && npm test'
+      - name: Rollback script
+        run: bash .github/scripts/rollback.test.sh
 
   browsers:
     name: Browsers

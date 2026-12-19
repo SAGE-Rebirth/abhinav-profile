@@ -1,0 +1,74 @@
+name: Roll back
+
+# The button: Actions, Roll back, Run workflow. Leave the box empty for the previous version.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Commit to go back to. Leave empty for the version before the current one.
+        required: false
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: rollback
+
+jobs:
+  rollback:
+    name: Roll back
+    if: github.actor == github.repository_owner && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Put the earlier version back on main
+        id: pick
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          bash .github/scripts/rollback.sh
+        env:
+          VERSION: ${{ inputs.version }}
+      - name: Fetch the files that were live then
+        if: steps.pick.outputs.run != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/site
+          run-id: ${{ steps.pick.outputs.run }}
+          github-token: ${{ github.token }}
+      - name: Build it again, because its files are no longer kept
+        if: steps.pick.outputs.run == ''
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/version" "$SHA"
+          script="$PWD/.github/scripts/in-image.sh"
+          cd "$RUNNER_TEMP/version"
+          bash "$script" app 'npm run build'
+          mkdir -p "$RUNNER_TEMP/site"
+          tar -cf "$RUNNER_TEMP/site/artifact.tar" -C dist .
+        env:
+          SHA: ${{ steps.pick.outputs.sha }}
+          PUBLIC_CONTACT_EMAIL: ${{ vars.PUBLIC_CONTACT_EMAIL }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/site/artifact.tar
+          retention-days: 1
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: Check main and refresh both sites in the background
+        run: gh workflow run deploy.yml --ref main
