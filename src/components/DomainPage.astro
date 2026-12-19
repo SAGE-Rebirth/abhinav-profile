@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import type { Domain } from '../lib/building.ts';
+import { DOMAINS } from '../lib/domains.ts';
+import { getProjects } from '../lib/projects.ts';
+import { href } from '../lib/url.ts';
+import Neural from './Neural.astro';
+import ProjectList from './ProjectList.astro';
+
+interface Props {
+  domain: Domain;
+}
+const { domain } = Astro.props;
+const d = DOMAINS[domain];
+const all = (await getProjects()).filter((p) => p.domains.includes(domain));
+// Projects whose main field this is come first. Deepest history goes into the network.
+const own = [...all].sort((a, b) => Number(b.style === domain) - Number(a.style === domain));
+const featured = [...own]
+  .filter((p) => p.style === domain)
+  .sort((a, b) => b.days.length - a.days.length)
+  .slice(0, 6);
+const uses = new Map<string, number>();
+for (const p of own)
+  for (const t of p.tools) uses.set(t, (uses.get(t) ?? 0) + (p.style === domain ? 1 : 0.4));
+const tools = [...uses]
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  .slice(0, 6)
+  .map(([t]) => t);
+---
+
+<Base title={`${d.name}: Abhinav Pavithran`} description={d.lead} domain={domain}>
+  <section class="wrap head">
+    <h1>{d.title}</h1>
+    <p class="lead">{d.lead}</p>
+  </section>
+  <div class="wrap">
+    <Neural
+      centre={d.name}
+      left={tools.map((label) => ({ label }))}
+      right={featured.map((p) => ({ label: p.title, href: href(`projects/${p.id}/`) }))}
+    />
+  </div>
+  <section class="wrap body">
+    <p>{d.body}</p>
+    <p class="soft">Tools I've used here: {[...uses.keys()].join(', ')}.</p>
+  </section>
+  <slot />
+  <section class="wrap work">
+    <h2>{d.name} projects</h2>
+    <ProjectList projects={own} />
+  </section>
+</Base>
+
+<style>
+  .head { display: grid; gap: 1rem; padding-block: 2rem 0; }
+  .head h1 { max-width: 18ch; }
+  .body { display: grid; gap: 1rem; padding-block: 1rem; }
+  .work { padding-top: 4rem; }
+  .work h2 { margin-bottom: 1.5rem; }
+</style>
