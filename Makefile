@@ -37,6 +37,7 @@ check: ## Check types
 
 test: ## Unit tests
 	$(APP) npm test
+	bash .github/scripts/rollback.test.sh
 
 e2e: prod ## Browser, phone and accessibility tests on the live build
 	$(E2E)
