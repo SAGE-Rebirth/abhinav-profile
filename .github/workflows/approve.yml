@@ -1,0 +1,71 @@
+name: Apply project decision
+
+on:
+  issues:
+    types: [labeled]
+
+permissions: {}
+
+concurrency:
+  group: approve
+
+jobs:
+  apply:
+    # Only the repository owner's own label counts as approval.
+    if: >-
+      github.event.sender.login == github.repository_owner &&
+      (github.event.label.name == 'approved' || github.event.label.name == 'held') &&
+      contains(github.event.issue.labels.*.name, 'project-approval') &&
+      github.event.issue.state == 'open'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      issues: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - name: Record the decision
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TITLE: ${{ github.event.issue.title }}
+          LABELS: ${{ join(github.event.issue.labels.*.name, ' ') }}
+          DECISION: ${{ github.event.label.name }}
+        run: |
+          set -euo pipefail
+          git config core.fileMode false
+          chmod -R a+rwX .
+          repo="${TITLE#Approve project: }"
+          # Goes into a make command, so only plain repository names are let through.
+          if ! [[ "$repo" =~ ^[A-Za-z0-9._-]+$ ]]; then echo "::error::Unexpected issue title"; exit 1; fi
+          if [ "$DECISION" = held ]; then
+            make hold REPO="$repo"
+          else
+            domains=$(tr ' ' '\n' <<< "$LABELS" | grep -Ex 'devops|cloud|ai' | paste -sd, - || true)
+            make approve REPO="$repo" DOMAINS="$domains"
+          fi
+          echo "REPO=$repo" >> "$GITHUB_ENV"
+      - name: Test the site with it
+        run: make test prod
+      - name: Save to main and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DECISION: ${{ github.event.label.name }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add src/data
+          if ! git diff --cached --quiet; then
+            git commit -m "content: mark $REPO as $DECISION (#$ISSUE)"
+            git push origin HEAD:main
+          fi
+          if [ "$DECISION" = approved ]; then
+            gh workflow run deploy.yml --ref main
+            gh issue close "$ISSUE" --comment "Approved. The full tests are running, and the building appears once they pass."
+          else
+            gh issue close "$ISSUE" --comment "Held back. It stays off the site."
+          fi

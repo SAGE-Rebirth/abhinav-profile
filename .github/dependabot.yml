@@ -1,0 +1,21 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      all: { patterns: ["*"] }
+    ignore:
+      # Must match the browser image in docker/e2e.Dockerfile. Update both together.
+      - dependency-name: "@playwright/test"
+      # @astrojs/check does not support TypeScript 7 yet.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      all: { patterns: ["*"] }
+  - package-ecosystem: docker
+    directories: [/docker, /bake]
+    schedule: { interval: monthly }

@@ -1,0 +1,82 @@
+name: Deploy
+
+# One Pages site holds both environments:
+#   /abhinav-profile/      main
+#   /abhinav-profile/dev/  the most recently updated feat/* branch
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "30 2 * * *" # 08:00 in India: yesterday's commits become new floors
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+      actions: write # only used by the feat/* job, which is skipped here
+
+  build:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Let the container write to the checkout
+        run: |
+          git config core.fileMode false
+          chmod -R a+rwX .
+      - name: Refresh commit data
+        id: sync
+        continue-on-error: true # the snapshot in the repository still works
+        run: make sync
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - if: steps.sync.outcome == 'failure'
+        run: echo "::warning::GitHub data could not be refreshed, so the site uses the last snapshot."
+      - name: Build the live site
+        run: make prod
+        env:
+          PUBLIC_CONTACT_EMAIL: ${{ vars.PUBLIC_CONTACT_EMAIL }}
+      - name: Build the dev site
+        continue-on-error: true # a broken branch must never hold up the live site
+        run: |
+          branch=$(git for-each-ref --sort=-committerdate --count=1 --format='%(refname:short)' 'refs/remotes/origin/feat/*')
+          if [ -z "$branch" ]; then echo "No feat/* branch, so no dev site."; exit 0; fi
+          git worktree add --detach "$RUNNER_TEMP/dev" "$branch"
+          chmod -R a+rwX "$RUNNER_TEMP/dev"
+          make -C "$RUNNER_TEMP/dev" dev-build
+          mkdir -p "$RUNNER_TEMP/site" && cp -R dist/. "$RUNNER_TEMP/site/"
+          cp -R "$RUNNER_TEMP/dev/dist" "$RUNNER_TEMP/site/dev"
+          echo "SITE=$RUNNER_TEMP/site" >> "$GITHUB_ENV"
+          echo "Dev site built from $branch" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: ${{ env.SITE || 'dist' }}
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
