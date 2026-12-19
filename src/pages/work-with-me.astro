@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { box } from '../lib/iso.ts';
 
 const email = import.meta.env.PUBLIC_CONTACT_EMAIL || '';
 const kinds = [
@@ -32,13 +33,33 @@ const kinds = [
     ],
   },
 ] as const;
+
+// An empty plot, ready for the next building.
+const plot = box(-100, -100, 100, 100, -16, 0);
+const base = box(-52, -52, 52, 52, 0, 5);
+const storey = box(-46, -46, 46, 46, 5, 33);
+const glass = box(-46, -46, 46, 46, 33, 89);
+const load = box(-15, -9, 15, 9, 0, 13);
 ---
 
 <Base title="Work with me: Abhinav Pavithran" description="Send Abhinav Pavithran a project proposal, a sponsorship offer or an investment enquiry.">
   <div class="wrap page">
     <div class="head">
-      <h1>Work with me</h1>
+      <h1 class="shine">Work with me</h1>
       <p class="lead">Answer a few questions and this page writes the message for you. You send it yourself, so nothing you type is stored here.</p>
+      <svg class="plot" data-district="cloud" viewBox="-205 -250 410 380" aria-hidden="true">
+        <path class="left" d={plot.left} /><path class="right" d={plot.right} /><path class="top" d={plot.top} />
+        <path class="mark" d="M-172 0L0 86L172 0L0 -86Z" />
+        <path class="left" d={base.left} /><path class="right" d={base.right} /><path class="light" d={base.top} />
+        <path class="left" d={storey.left} /><path class="right" d={storey.right} /><path class="light" d={storey.top} />
+        <path class="draft" d={glass.left + glass.right + glass.top} />
+        <g class="crane">
+          <path d="M-128 4V-196M-118 -1V-196M-128 4L-118 -14L-128 -32L-118 -50L-128 -68L-118 -86L-128 -104L-118 -122L-128 -140L-118 -158L-128 -176L-118 -194" />
+          <path d="M-168 -222L96 -156M-123 -226L96 -156M-123 -226L-168 -222M-123 -226V-196" />
+          <path class="weight" d="M-170 -222l18 4.5v14l-18 -4.5z" />
+          <g class="hook"><path d="M0 -180V-128M-30 -116L0 -128L30 -116" /><g transform="translate(0 -103)"><path class="left" d={load.left} /><path class="right" d={load.right} /><path class="light" d={load.top} /></g></g>
+        </g>
+      </svg>
     </div>
     <form>
       <fieldset>
@@ -90,9 +111,9 @@ const kinds = [
 </script>
 
 <style>
-  .page { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 2.5rem clamp(2rem, 7vw, 8rem); padding-top: 2rem; align-items: start; }
+  .page { --copper: var(--gold); display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 2.5rem clamp(2rem, 7vw, 8rem); padding-top: 2rem; align-items: start; }
   .head { display: grid; gap: 1rem; }
-  form { display: grid; gap: 1.8rem; }
+  form { display: grid; gap: 1.8rem; padding: clamp(1.2rem, 3vw, 2.4rem); border-radius: 20px; background: linear-gradient(155deg, rgba(43, 64, 120, 0.55), rgba(13, 19, 48, 0.8) 55%); }
   legend { font-weight: 600; font-size: 1.15rem; margin-bottom: 0.8rem; padding: 0; }
   .kinds { display: grid; }
   .kind { display: grid; grid-template-columns: auto 1fr; gap: 1rem; padding-block: 0.9rem; border-top: 1px solid var(--line); cursor: pointer; align-items: start; }
@@ -101,10 +122,22 @@ const kinds = [
   .kind:has(input:checked) strong { text-decoration: underline; text-decoration-color: var(--copper); text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
   .field { display: grid; gap: 0.4rem; margin-bottom: 1.1rem; }
   .field label { font-weight: 560; }
-  .field input, .field textarea { width: 100%; min-height: 3rem; padding: 0.7rem 0.9rem; background: var(--dusk-raised); border: 1px solid #70838e; border-radius: 6px; resize: vertical; }
+  .field input, .field textarea { width: 100%; min-height: 3rem; padding: 0.7rem 0.9rem; background: rgba(6, 9, 26, 0.7); border: 1px solid #6d7db8; border-radius: 10px; resize: vertical; }
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; align-items: end; }
   .send { display: flex; flex-wrap: wrap; gap: 0.8rem; }
   fieldset[hidden], .result[hidden] { display: none; }
   @media (max-width: 60rem) { .page { grid-template-columns: 1fr; } }
   @media (max-width: 40rem) { .pair { grid-template-columns: 1fr; } }
+  .plot { width: min(100%, 27rem); height: auto; margin-top: 1rem; overflow: visible; }
+  .plot .top { fill: var(--c-ground); }
+  .plot .left { fill: var(--c-left); }
+  .plot .right { fill: var(--c-right); }
+  .plot .light { fill: var(--c-top); }
+  .plot .mark { fill: none; stroke: var(--gold); stroke-width: 2; stroke-dasharray: 9 8; opacity: 0.7; }
+  .plot .draft { fill: color-mix(in srgb, var(--c-tint) 9%, transparent); stroke: var(--c-tint); stroke-width: 1.3; stroke-dasharray: 5 5; }
+  .crane > path, .hook > path { fill: none; stroke: var(--gold); stroke-width: 2.4; stroke-linejoin: round; }
+  .crane > .weight { fill: var(--gold); }
+  .hook { --c-left: #e28b44; --c-right: #a9542a; --c-top: #ffc78a; transform-origin: 0 -180px; animation: sway 7s ease-in-out infinite alternate; }
+  @keyframes sway { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+  @media (max-width: 62rem) { .plot { display: none; } }
 </style>
