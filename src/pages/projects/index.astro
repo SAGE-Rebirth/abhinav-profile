@@ -1,0 +1,26 @@
+---
+import City from '../../components/City.astro';
+import ProjectList from '../../components/ProjectList.astro';
+import Base from '../../layouts/Base.astro';
+import { getProjects } from '../../lib/projects.ts';
+
+const projects = await getProjects();
+---
+
+<Base title="Projects: Abhinav Pavithran" description="Every public project as a miniature data centre, one floor for each day of commits.">
+  <section class="wrap head">
+    <h1>Projects</h1>
+    <p class="lead">Open a building to walk through its history, one floor for each day of commits.</p>
+  </section>
+  <City projects={projects} />
+  <section class="wrap all">
+    <h2>All {projects.length}, newest first</h2>
+    <ProjectList projects={projects} />
+  </section>
+</Base>
+
+<style>
+  .head { display: grid; gap: 0.8rem; padding-block: 1.5rem 1rem; }
+  .all { padding-top: 4rem; }
+  .all h2 { margin-bottom: 1.5rem; }
+</style>

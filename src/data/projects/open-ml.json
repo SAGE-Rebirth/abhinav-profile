@@ -1,0 +1,6 @@
+{
+  "repo": "open-ml",
+  "title": "OpenML",
+  "domains": ["devops", "ai"],
+  "tools": ["Docker", "MLflow", "Prometheus", "Grafana", "JupyterLab", "MinIO"]
+}

@@ -1,0 +1,6 @@
+{
+  "repo": "realtime-character-ai",
+  "title": "Realtime character AI",
+  "domains": ["ai"],
+  "tools": ["Gemini Live", "LiveKit", "WebRTC", "Next.js", "Docker"]
+}

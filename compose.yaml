@@ -1,0 +1,41 @@
+name: abhinav-profile
+
+x-app: &app
+  build: { context: ., dockerfile: docker/Dockerfile }
+  image: abhinav-profile-app
+  environment:
+    SITE_BASE: ${SITE_BASE:-/abhinav-profile/}
+    SITE_ENV: ${SITE_ENV:-prod}
+    PUBLIC_CONTACT_EMAIL: ${PUBLIC_CONTACT_EMAIL:-}
+    GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+  volumes:
+    - .:/app
+    # Comes from the image each time, so it always matches package-lock.json.
+    - /app/node_modules
+
+services:
+  # `make dev`: live-reloading site on http://localhost:4321
+  web:
+    <<: *app
+    command: npm run dev
+    ports: ["127.0.0.1:4321:4321"]
+    profiles: [dev]
+
+  # One-off tasks: docker compose run --rm app npm run <script>
+  app:
+    <<: *app
+    profiles: [tools]
+
+  # `make e2e`: browser, accessibility and phone checks against the production build
+  e2e:
+    build: { context: ., dockerfile: docker/e2e.Dockerfile }
+    image: abhinav-profile-e2e
+    ipc: host
+    environment:
+      SITE_BASE: ${SITE_BASE:-/abhinav-profile/}
+      CI: ${CI:-}
+    volumes:
+      - .:/app
+      - /app/node_modules
+    command: npx playwright test --trace off
+    profiles: [tools]

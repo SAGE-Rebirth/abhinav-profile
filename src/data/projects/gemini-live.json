@@ -1,0 +1,6 @@
+{
+  "repo": "gemini-live",
+  "title": "Gemini Live starter",
+  "domains": ["ai"],
+  "tools": ["Gemini Live", "OpenCV", "Python"]
+}

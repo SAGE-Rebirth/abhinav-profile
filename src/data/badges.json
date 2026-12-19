@@ -1,0 +1,53 @@
+{
+  "source": "https://www.credly.com/users/abhinav-pavithran",
+  "badges": [
+    {
+      "name": "Implement Load Balancing on Compute Engine",
+      "issuer": "Google Cloud",
+      "year": 2025,
+      "id": "acecbe56-26fe-49bc-9954-247620be67dd"
+    },
+    {
+      "name": "Set Up a Google Cloud Network",
+      "issuer": "Google Cloud",
+      "year": 2025,
+      "id": "28356dab-8537-4b08-8686-dba97889c542"
+    },
+    {
+      "name": "Build Serverless Applications with Cloud Run Functions",
+      "issuer": "Google Cloud",
+      "year": 2025,
+      "id": "a04e3dac-8f21-4068-8cfb-563d646fe43f"
+    },
+    {
+      "name": "Deploy and Secure Serverless APIs with API Gateway",
+      "issuer": "Google Cloud",
+      "year": 2025,
+      "id": "f6b043f7-ebc4-4e73-b500-47157f2244c3"
+    },
+    {
+      "name": "Create a Secure Data Lake on Cloud Storage",
+      "issuer": "Google Cloud",
+      "year": 2025,
+      "id": "6644c83e-63bd-4652-b628-4dbb05f852f3"
+    },
+    {
+      "name": "Streaming Analytics into BigQuery",
+      "issuer": "Google Cloud",
+      "year": 2025,
+      "id": "8bd6e372-aee0-4cba-8b7f-ddcfb3438d9c"
+    },
+    {
+      "name": "Getting Started with Serverless",
+      "issuer": "AWS Educate",
+      "year": 2025,
+      "id": "955ab5ed-7f69-4d7e-930f-5d0a9aa42dfc"
+    },
+    {
+      "name": "Prompt Design in Vertex AI",
+      "issuer": "Google Cloud",
+      "year": 2024,
+      "id": "a2e10c2e-6336-414c-bbc7-0f406c916cb0"
+    }
+  ]
+}

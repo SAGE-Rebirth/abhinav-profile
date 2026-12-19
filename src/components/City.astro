@@ -1,0 +1,92 @@
+---
+import sheet from '../assets/city.webp?url';
+import { floorPieces, plural } from '../lib/building.ts';
+import { buildEdges } from '../lib/graph.ts';
+import { bodyHeight, layout } from '../lib/layout.ts';
+import type { Project } from '../lib/projects.ts';
+import { href } from '../lib/url.ts';
+
+interface Props {
+  projects: Project[];
+}
+const { projects } = Astro.props;
+const edges = buildEdges(projects);
+const plots = projects.map((p) => ({ domain: p.style, floors: p.days.length }));
+const WIDE = { w: 1400, h: 760 };
+const TALL = { w: 900, h: 1000 };
+const wide = layout(plots, edges, WIDE);
+const tall = layout(plots, edges, TALL);
+const payload = JSON.stringify({
+  wide: { ...WIDE, at: wide.map((p) => [p.x, p.y]) },
+  tall: { ...TALL, at: tall.map((p) => [p.x, p.y]) },
+  buildings: projects.map((p) => ({ style: p.style, pieces: floorPieces(p.style, p.days) })),
+  edges: edges.map((e) => [e.a, e.b]),
+}).replaceAll('<', '\\u003c');
+const pct = (n: number, of: number) => `${Math.round((n / of) * 10000) / 100}%`;
+---
+
+<div class="city" data-city data-sheet={sheet}>
+  <div class="scroller">
+    <div class="ground">
+      <canvas aria-hidden="true"></canvas>
+      <ul>
+        {projects.map((p, i) => {
+          const w = wide[i] ?? { x: 0, y: 0 };
+          const t = tall[i] ?? { x: 0, y: 0 };
+          const up = bodyHeight(p.days.length);
+          return (
+            <li>
+              <a
+                class="node"
+                data-domain={p.style}
+                href={href(`projects/${p.id}/`)}
+                style={`--wx:${pct(w.x, WIDE.w)};--wy:${pct(w.y, WIDE.h)};--wh:${pct(up, WIDE.h)};--tx:${pct(t.x, TALL.w)};--ty:${pct(t.y, TALL.h)};--th:${pct(up, TALL.h)};--z:${Math.round(w.y)};--tz:${Math.round(t.y)}`}
+              >
+                <span class="label">{p.title}<span class="floors">{plural(p.days.length, 'floor')}</span></span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </div>
+  <script is:inline type="application/json" set:html={payload} />
+</div>
+
+<script>
+  import { mountCity } from '../scripts/city.ts';
+  for (const el of document.querySelectorAll<HTMLElement>('[data-city]')) mountCity(el);
+</script>
+
+<style>
+  .scroller { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .ground {
+    --unit: calc(100cqw / 1400);
+    position: relative; container-type: size; margin-inline: auto;
+    aspect-ratio: 1400 / 760; width: min(100%, calc(var(--city-h, 80svh) * 1400 / 760));
+  }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .node {
+    --u: calc(100cqw / 1400);
+    position: absolute; left: var(--wx); top: var(--wy); width: calc(var(--u) * 88); height: calc(var(--wh) + var(--u) * 24);
+    z-index: var(--z); transform: translate(-50%, calc(-100% + var(--u) * 24));
+    text-decoration: none; border-radius: 6px; transition: opacity 0.25s;
+  }
+  .label {
+    position: absolute; top: calc(100% + 1px); left: 50%; transform: translateX(-50%); width: max-content; max-width: max(5.4rem, calc(var(--u) * 122));
+    text-align: center; font-size: 0.75rem; line-height: 1.2; font-weight: 520; text-wrap: balance;
+    text-shadow: 0 0 5px var(--dusk), 0 0 5px var(--dusk), 0 0 10px var(--dusk);
+  }
+  .floors {
+    position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, 0.2rem); opacity: 0; white-space: nowrap;
+    background: var(--dusk); border-radius: 4px; padding: 0.15rem 0.5rem; transition: opacity 0.2s;
+  }
+  .node:hover .floors, .node:focus-visible .floors { opacity: 1; }
+  .node:hover .label, .node:focus-visible .label { text-decoration: underline; text-decoration-color: var(--light); text-decoration-thickness: 2px; }
+  .node.far { opacity: 0.28; }
+  @media (max-aspect-ratio: 1/1) {
+    .ground { aspect-ratio: 900 / 1000; width: max(100%, calc(var(--city-h, 80svh) * 900 / 1000)); }
+    .node { --u: calc(100cqw / 900); left: var(--tx); top: var(--ty); height: calc(var(--th) + var(--u) * 24); z-index: var(--tz); }
+    .label { font-size: 0.69rem; max-width: max(5.2rem, calc(var(--u) * 124)); }
+  }
+</style>

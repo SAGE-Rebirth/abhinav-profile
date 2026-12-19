@@ -1,0 +1,115 @@
+---
+import wdth from '@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2?url';
+import '@fontsource-variable/mona-sans/wdth.css';
+import '../styles/global.css';
+import { href } from '../lib/url.ts';
+
+interface Props {
+  title: string;
+  description: string;
+  domain?: 'devops' | 'cloud' | 'ai' | undefined;
+  overlay?: boolean;
+}
+const { title, description, domain, overlay = false } = Astro.props;
+const dev = process.env.SITE_ENV === 'dev';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const nav = [
+  ['projects/', 'Projects'],
+  ['devops/', 'DevOps'],
+  ['cloud/', 'Cloud'],
+  ['ai/', 'AI'],
+  ['work-with-me/', 'Work with me'],
+] as const;
+const here = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="en" data-domain={domain}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#1b232a" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    {dev && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={href('icon.svg')} type="image/svg+xml" />
+    <link rel="preload" href={wdth} as="font" type="font/woff2" crossorigin />
+    <link rel="sitemap" href={href('sitemap-index.xml')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(href('card.jpg'), Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class:list={['top', { overlay }]}>
+      <a class="home" href={href()} aria-label="Abhinav Pavithran, home">
+        <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+          <circle cx="16" cy="16" r="8" fill="#000" stroke="#f3d3b0" stroke-width="1.2"></circle>
+          <path d="M1.5 18.6C6 15.6 26 12.4 30.5 13.4 28 17.4 8 21 1.5 18.6Z" fill="#d99a62"></path>
+        </svg>
+        <span>Abhinav Pavithran</span>
+      </a>
+      <nav aria-label="Main">
+        <ul>
+          {nav.map(([path, label]) => (
+            <li><a href={href(path)} aria-current={here.startsWith(href(path)) ? 'page' : undefined}>{label}</a></li>
+          ))}
+        </ul>
+      </nav>
+    </header>
+    {dev && <p class="dev">Dev build. This is not the live site.</p>}
+    <main id="main" tabindex="-1"><slot /></main>
+    <footer class="wrap">
+      <p>Abhinav Pavithran, Bhopal</p>
+      <ul>
+        <li><a href="https://github.com/SAGE-Rebirth">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/abhipavi/">LinkedIn</a></li>
+        <li><a href="https://hub.docker.com/u/sage17rebirth">Docker Hub</a></li>
+        <li><a href="https://www.credly.com/users/abhinav-pavithran">Credly</a></li>
+      </ul>
+    </footer>
+    <script>
+      if ('serviceWorker' in navigator && import.meta.env.PROD) {
+        addEventListener('load', () => {
+          navigator.serviceWorker.register(`${import.meta.env.BASE_URL.replace(/\/?$/, '/')}sw.js`).catch((error) => {
+            console.warn('Offline copy is unavailable:', error);
+          });
+        });
+      }
+    </script>
+  </body>
+</html>
+
+<style>
+  .top {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+    padding: 0.5rem var(--gutter); position: relative; z-index: 20;
+  }
+  .top.overlay { position: fixed; inset: 0 0 auto; }
+  .top.overlay::before {
+    content: ''; position: absolute; inset: 0 0 -1.5rem; z-index: -1; pointer-events: none;
+    background: linear-gradient(rgba(var(--dusk-rgb), 0.92), rgba(var(--dusk-rgb), 0));
+  }
+  :global(.pinned) .top.overlay::before { opacity: 0; }
+  .home { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; text-decoration: none; font-weight: 600; }
+  nav ul { display: flex; gap: clamp(0.7rem, 2.2vw, 2rem); }
+  nav a { display: flex; align-items: center; min-height: 44px; text-decoration: none; white-space: nowrap; font-size: 0.95rem; }
+  nav a:hover, nav a[aria-current] { text-decoration: underline; text-decoration-color: var(--light); text-decoration-thickness: 2px; }
+  .dev { max-width: none; background: var(--copper); color: #14191d; text-align: center; padding: 0.25rem; position: relative; z-index: 21; font-size: 0.9rem; }
+  footer {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem;
+    margin-top: clamp(4rem, 10vw, 8rem); padding-block: 1.5rem 2rem; color: var(--ink-soft);
+  }
+  footer ul { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+  footer a { display: inline-flex; align-items: center; min-height: 32px; }
+  main:focus { outline: none; }
+  @media (max-width: 52rem) {
+    .home span { display: none; }
+    nav a { font-size: 0.875rem; }
+  }
+</style>

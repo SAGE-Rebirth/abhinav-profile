@@ -1,0 +1,18 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      all: { patterns: ["*"] }
+    ignore:
+      # Must match the browser image in docker/e2e.Dockerfile. Update both together.
+      - dependency-name: "@playwright/test"
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      all: { patterns: ["*"] }
+  - package-ecosystem: docker
+    directories: [/docker, /bake]
+    schedule: { interval: monthly }

@@ -1,0 +1,6 @@
+{
+  "repo": "ConCraft-aws-chatbot",
+  "title": "ConCraft",
+  "domains": ["cloud", "ai"],
+  "tools": ["Amazon Lex"]
+}

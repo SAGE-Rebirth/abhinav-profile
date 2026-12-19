@@ -1,0 +1,6 @@
+{
+  "repo": "nginx-static-site",
+  "title": "Nginx static site pipeline",
+  "domains": ["devops"],
+  "tools": ["Nginx", "Docker", "Jenkins"]
+}

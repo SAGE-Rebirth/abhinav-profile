@@ -1,0 +1,730 @@
+{
+ "Action-project": {
+  "description": "Django todo app with a GitHub Actions CI workflow and a Dockerfile, a practice project for CI/CD with Python.",
+  "language": "Python",
+  "homepage": null,
+  "createdAt": "2023-06-19",
+  "days": [
+   [
+    "2023-06-19",
+    4
+   ]
+  ]
+ },
+ "ai-blink-auth-app": {
+  "description": "Face recognition login with blink-based liveness detection and anti-spoofing. FastAPI + React biometric authentication using InsightFace ArcFace embeddings, MediaPipe face mesh, Redis and JWT.",
+  "language": "JavaScript",
+  "homepage": null,
+  "createdAt": "2026-02-19",
+  "days": [
+   [
+    "2026-02-19",
+    1
+   ],
+   [
+    "2026-03-23",
+    1
+   ],
+   [
+    "2026-09-26",
+    1
+   ],
+   [
+    "2026-09-27",
+    1
+   ],
+   [
+    "2026-09-30",
+    2
+   ],
+   [
+    "2026-10-03",
+    1
+   ],
+   [
+    "2026-10-07",
+    1
+   ],
+   [
+    "2026-10-09",
+    1
+   ],
+   [
+    "2026-10-11",
+    2
+   ],
+   [
+    "2026-10-13",
+    1
+   ],
+   [
+    "2026-10-14",
+    2
+   ],
+   [
+    "2026-10-17",
+    1
+   ],
+   [
+    "2026-10-21",
+    2
+   ],
+   [
+    "2026-10-23",
+    1
+   ],
+   [
+    "2026-10-26",
+    2
+   ],
+   [
+    "2026-10-29",
+    1
+   ],
+   [
+    "2026-10-30",
+    2
+   ],
+   [
+    "2026-10-31",
+    1
+   ],
+   [
+    "2026-11-01",
+    1
+   ],
+   [
+    "2026-11-02",
+    1
+   ],
+   [
+    "2026-11-05",
+    1
+   ],
+   [
+    "2026-11-09",
+    2
+   ],
+   [
+    "2026-11-10",
+    2
+   ],
+   [
+    "2026-11-12",
+    1
+   ],
+   [
+    "2026-11-14",
+    1
+   ],
+   [
+    "2026-11-22",
+    1
+   ],
+   [
+    "2026-11-23",
+    2
+   ],
+   [
+    "2026-11-25",
+    2
+   ],
+   [
+    "2026-11-26",
+    3
+   ],
+   [
+    "2026-11-27",
+    1
+   ],
+   [
+    "2026-11-28",
+    1
+   ],
+   [
+    "2026-11-29",
+    1
+   ],
+   [
+    "2026-11-30",
+    1
+   ],
+   [
+    "2026-12-02",
+    1
+   ],
+   [
+    "2026-12-04",
+    1
+   ],
+   [
+    "2026-12-14",
+    3
+   ],
+   [
+    "2026-12-16",
+    2
+   ],
+   [
+    "2026-12-17",
+    1
+   ],
+   [
+    "2026-12-18",
+    1
+   ]
+  ]
+ },
+ "anomaly-detection-iot": {
+  "description": "TinyML on ESP32: train an LSTM autoencoder in PyTorch, export it with ONNX to C++ and run real-time temperature anomaly detection on the microcontroller, no TensorFlow Lite needed.",
+  "language": "Python",
+  "homepage": null,
+  "createdAt": "2025-06-13",
+  "days": [
+   [
+    "2025-06-17",
+    2
+   ],
+   [
+    "2025-06-18",
+    1
+   ],
+   [
+    "2025-06-20",
+    2
+   ],
+   [
+    "2025-06-21",
+    1
+   ],
+   [
+    "2025-06-22",
+    1
+   ],
+   [
+    "2025-06-24",
+    2
+   ],
+   [
+    "2025-06-27",
+    2
+   ]
+  ]
+ },
+ "aws-glue-sample": {
+  "description": "Serverless AWS Glue ETL pipeline: crawl raw data in S3, transform it with Glue jobs and the Data Catalog, and write clean CSV output to a destination bucket. Step-by-step guide.",
+  "language": null,
+  "homepage": null,
+  "createdAt": "2025-03-26",
+  "days": [
+   [
+    "2025-03-26",
+    2
+   ]
+  ]
+ },
+ "aws-rds-flask-demo": {
+  "description": "Flask web app connected to an AWS RDS MySQL database with SQLAlchemy and PyMySQL. A step-by-step beginner demo of cloud databases.",
+  "language": "Python",
+  "homepage": null,
+  "createdAt": "2024-10-15",
+  "days": [
+   [
+    "2024-10-15",
+    9
+   ],
+   [
+    "2024-11-19",
+    1
+   ],
+   [
+    "2024-11-21",
+    2
+   ]
+  ]
+ },
+ "bash-scripts": {
+  "description": "Handy Bash scripts for DevOps setup on Linux servers: install Docker, AWS CLI, Node.js + PM2, Jenkins and JMeter, plus cache cleanup and app start/stop helpers.",
+  "language": "Shell",
+  "homepage": null,
+  "createdAt": "2025-11-25",
+  "days": [
+   [
+    "2025-11-25",
+    1
+   ],
+   [
+    "2026-03-24",
+    1
+   ],
+   [
+    "2026-06-22",
+    5
+   ]
+  ]
+ },
+ "ConCraft-aws-chatbot": {
+  "description": "ConCraft: an Amazon Lex V2 chatbot export that answers questions about meeting notes and summaries, finds data sheets and pulls insights from files. Import it into your AWS account.",
+  "language": null,
+  "homepage": null,
+  "createdAt": "2025-03-17",
+  "days": [
+   [
+    "2025-03-26",
+    1
+   ]
+  ]
+ },
+ "crewai-get-started": {
+  "description": "Beginner's guide to CrewAI: install it, scaffold a project and build multi-agent AI crews that collaborate and refine their answers. Python quickstart for agentic AI.",
+  "language": null,
+  "homepage": null,
+  "createdAt": "2024-12-23",
+  "days": [
+   [
+    "2024-12-23",
+    1
+   ]
+  ]
+ },
+ "cv-live": {
+  "description": "Gesture-controlled camera recorder: start and stop video recording with hand gestures using MediaPipe. Runs on Raspberry Pi 5 or any webcam, with a web dashboard and optional AWS S3 upload.",
+  "language": "Python",
+  "homepage": null,
+  "createdAt": "2026-01-04",
+  "days": [
+   [
+    "2026-01-04",
+    1
+   ],
+   [
+    "2026-01-05",
+    7
+   ],
+   [
+    "2026-01-12",
+    3
+   ],
+   [
+    "2026-04-07",
+    1
+   ],
+   [
+    "2026-04-16",
+    2
+   ],
+   [
+    "2026-06-22",
+    1
+   ]
+  ]
+ },
+ "drone-disease-detection": {
+  "description": "Two-drone precision agriculture system: a scout drone finds crop disease with YOLOv8 and a treatment drone sprays only infected zones. MAVLink/ArduPilot missions, DBSCAN, FastAPI + Leaflet dashboard.",
+  "language": "Python",
+  "homepage": null,
+  "createdAt": "2026-04-01",
+  "days": [
+   [
+    "2026-04-01",
+    1
+   ],
+   [
+    "2026-04-03",
+    1
+   ],
+   [
+    "2026-04-06",
+    5
+   ]
+  ]
+ },
+ "estateflow": {
+  "description": "EstateFlow: multi-tenant real estate CRM with a WhatsApp AI assistant that answers buyers from your listings and brochures (RAG) and books site visits. FastAPI, MongoDB Vector Search, Gemini, Next.js.",
+  "language": "Python",
+  "homepage": null,
+  "createdAt": "2025-06-11",
+  "days": [
+   [
+    "2025-06-11",
+    1
+   ],
+   [
+    "2025-06-12",
+    1
+   ],
+   [
+    "2025-06-14",
+    1
+   ],
+   [
+    "2025-06-15",
+    1
+   ],
+   [
+    "2025-06-17",
+    1
+   ],
+   [
+    "2025-09-04",
+    1
+   ],
+   [
+    "2026-11-05",
+    1
+   ],
+   [
+    "2026-11-12",
+    1
+   ]
+  ]
+ },
+ "flask-mongodb": {
+  "description": "Step-by-step guide to connecting a Flask app to MongoDB Atlas: create a free cluster, set up database users and network access, then add and list records from a web form with PyMongo.",
+  "language": "Python",
+  "homepage": null,
+  "createdAt": "2025-04-03",
+  "days": [
+   [
+    "2025-04-03",
+    6
+   ]
+  ]
+ },
+ "gemini-chatbot-mongodb": {
+  "description": "Chat with your PDFs: a RAG chatbot using Gemini embeddings and MongoDB Atlas Vector Search, with a FastAPI backend, React chat UI and an admin panel for uploading and managing documents.",
+  "language": "TypeScript",
+  "homepage": null,
+  "createdAt": "2025-05-01",
+  "days": [
+   [
+    "2025-05-30",
+    8
+   ],
+   [
+    "2025-06-01",
+    14
+   ],
+   [
+    "2025-06-02",
+    1
+   ],
+   [
+    "2025-06-03",
+    1
+   ],
+   [
+    "2025-06-05",
+    2
+   ],
+   [
+    "2025-06-06",
+    1
+   ],
+   [
+    "2025-06-07",
+    2
+   ],
+   [
+    "2025-06-09",
+    1
+   ],
+   [
+    "2025-06-10",
+    1
+   ],
+   [
+    "2025-06-11",
+    3
+   ],
+   [
+    "2025-10-30",
+    1
+   ]
+  ]
+ },
+ "gemini-live": {
+  "description": "Stream your mic, webcam or screen to Google Gemini in real time with the Gemini Live API and get spoken replies. A minimal Python example of multimodal live voice and video chat.",
+  "language": "Python",
+  "homepage": null,
+  "createdAt": "2025-04-15",
+  "days": [
+   [
+    "2025-05-18",
+    1
+   ]
+  ]
+ },
+ "iac-ai-agent": {
+  "description": "Multi-agent CrewAI system that reads a GitHub repo and generates Terraform infrastructure-as-code and CI/CD pipeline YAML, coordinated by a hierarchical manager LLM.",
+  "language": "Python",
+  "homepage": null,
+  "createdAt": "2025-06-19",
+  "days": [
+   [
+    "2025-06-19",
+    2
+   ],
+   [
+    "2025-06-29",
+    2
+   ],
+   [
+    "2025-06-30",
+    1
+   ],
+   [
+    "2025-07-02",
+    1
+   ],
+   [
+    "2025-07-06",
+    1
+   ],
+   [
+    "2026-12-11",
+    5
+   ],
+   [
+    "2026-12-12",
+    5
+   ]
+  ]
+ },
+ "insurance-ai-agent": {
+  "description": "InsureVoice: a real-time voice AI insurance agent built on the Gemini Live API. Upload a policy document and ask questions about coverage, premiums and exclusions in natural speech.",
+  "language": "TypeScript",
+  "homepage": null,
+  "createdAt": "2026-02-12",
+  "days": [
+   [
+    "2026-02-12",
+    5
+   ],
+   [
+    "2026-02-13",
+    4
+   ],
+   [
+    "2026-02-14",
+    3
+   ],
+   [
+    "2026-02-15",
+    2
+   ]
+  ]
+ },
+ "nginx-proxy-basic": {
+  "description": "Step-by-step guide to setting up NGINX as a reverse proxy with free SSL from Certbot / Let's Encrypt and PM2 for Node.js apps, with troubleshooting and a command cheatsheet.",
+  "language": null,
+  "homepage": null,
+  "createdAt": "2026-04-02",
+  "days": [
+   [
+    "2026-04-02",
+    2
+   ]
+  ]
+ },
+ "nginx-static-site": {
+  "description": "Static website served by Nginx in Docker with a Jenkins CI/CD pipeline that builds the image and pushes it to Docker Hub.",
+  "language": "HTML",
+  "homepage": null,
+  "createdAt": "2026-04-23",
+  "days": [
+   [
+    "2026-04-23",
+    2
+   ]
+  ]
+ },
+ "ocr-booklet-evaluation": {
+  "description": "OMR Studio: automated OMR answer sheet grading. Aligns scans with OpenCV ArUco markers, detects filled bubbles, OCRs names and roll numbers with Tesseract, and generates PDF report cards. FastAPI + React.",
+  "language": "TypeScript",
+  "homepage": null,
+  "createdAt": "2026-04-30",
+  "days": [
+   [
+    "2026-04-30",
+    2
+   ]
+  ]
+ },
+ "open-ml": {
+  "description": "OpenML: a local-first MLOps platform, like SageMaker or Vertex AI at home. Runs the whole ML lifecycle (notebooks, labeling, experiment tracking, CI/CD, model serving) on one Apple Silicon Mac with Docker Compose.",
+  "language": "Python",
+  "homepage": null,
+  "createdAt": "2026-08-11",
+  "days": [
+   [
+    "2026-08-11",
+    10
+   ],
+   [
+    "2026-08-12",
+    11
+   ],
+   [
+    "2026-08-14",
+    10
+   ],
+   [
+    "2026-08-17",
+    8
+   ],
+   [
+    "2026-12-05",
+    3
+   ],
+   [
+    "2026-12-07",
+    1
+   ]
+  ]
+ },
+ "rds-mysql-string": {
+  "description": "Beginner guide to creating an AWS RDS MySQL database and connecting to it from a Python app with a connection string.",
+  "language": "Python",
+  "homepage": null,
+  "createdAt": "2024-10-19",
+  "days": [
+   [
+    "2024-10-19",
+    2
+   ],
+   [
+    "2024-11-03",
+    2
+   ],
+   [
+    "2025-04-03",
+    2
+   ]
+  ]
+ },
+ "realtime-character-ai": {
+  "description": "Real-time conversational AI avatars with live neural video and full-body 3D characters, powered by the Gemini Live API, LiveKit and open-weight models. Open-source alternative to AI character platforms.",
+  "language": "TypeScript",
+  "homepage": null,
+  "createdAt": "2026-11-12",
+  "days": [
+   [
+    "2026-11-12",
+    3
+   ],
+   [
+    "2026-11-13",
+    2
+   ],
+   [
+    "2026-11-14",
+    1
+   ],
+   [
+    "2026-11-16",
+    1
+   ],
+   [
+    "2026-11-17",
+    3
+   ],
+   [
+    "2026-11-19",
+    1
+   ],
+   [
+    "2026-12-04",
+    1
+   ],
+   [
+    "2026-12-05",
+    3
+   ],
+   [
+    "2026-12-07",
+    1
+   ],
+   [
+    "2026-12-09",
+    1
+   ]
+  ]
+ },
+ "ros2-rover": {
+  "description": "Docker setup for ROS 2 Humble with Nav2, SLAM, PyTorch, YOLOv8 and OpenCV, plus Prometheus and Grafana monitoring, ROS Bridge and JupyterLab. Runs on Apple Silicon Macs.",
+  "language": "Python",
+  "homepage": null,
+  "createdAt": "2026-03-10",
+  "days": [
+   [
+    "2026-03-10",
+    1
+   ]
+  ]
+ },
+ "rpi-cam-remote": {
+  "description": "Self-healing remote live stream from a Raspberry Pi Sony IMX500 AI camera over Tailscale with MediaMTX. RTSP, HLS and low-latency WebRTC, on-device object detection, no port forwarding.",
+  "language": "Shell",
+  "homepage": null,
+  "createdAt": "2026-05-18",
+  "days": [
+   [
+    "2026-05-18",
+    7
+   ],
+   [
+    "2026-05-24",
+    1
+   ],
+   [
+    "2026-06-03",
+    1
+   ],
+   [
+    "2026-12-04",
+    2
+   ]
+  ]
+ },
+ "the-dockerfile-project": {
+  "description": "Ready-to-use Dockerfile templates for Node.js, Python Flask, Django, Streamlit, Java Spring Boot and Nginx apps. Copy, build and containerize your app in minutes.",
+  "language": "Dockerfile",
+  "homepage": null,
+  "createdAt": "2024-02-08",
+  "days": [
+   [
+    "2024-02-08",
+    4
+   ],
+   [
+    "2024-02-09",
+    3
+   ],
+   [
+    "2024-03-10",
+    1
+   ]
+  ]
+ },
+ "x-ray-medgemma": {
+  "description": "MedGemma: AI medical image analysis platform for X-rays with a DICOM-style viewer, six radiology analysis tools, streamed reports and a chat assistant. Flask + React + Gemini / Ollama.",
+  "language": "TypeScript",
+  "homepage": null,
+  "createdAt": "2026-03-31",
+  "days": [
+   [
+    "2026-04-02",
+    3
+   ],
+   [
+    "2026-04-09",
+    1
+   ],
+   [
+    "2026-06-08",
+    1
+   ]
+  ]
+ }
+}

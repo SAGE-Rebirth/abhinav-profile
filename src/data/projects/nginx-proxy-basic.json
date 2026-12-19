@@ -1,0 +1,6 @@
+{
+  "repo": "nginx-proxy-basic",
+  "title": "Nginx reverse proxy guide",
+  "domains": ["devops"],
+  "tools": ["Nginx", "Let's Encrypt", "Node.js"]
+}

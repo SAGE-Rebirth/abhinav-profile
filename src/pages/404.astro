@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import { href } from '../lib/url.ts';
+---
+
+<Base title="Page not found: Abhinav Pavithran" description="This page doesn't exist.">
+  <section class="wrap">
+    <h1>Nothing escaped from here</h1>
+    <p class="lead">This page doesn't exist, or it moved.</p>
+    <p><a class="button" href={href('projects/')}>Go to the projects</a></p>
+  </section>
+</Base>
+
+<style>
+  section { display: grid; gap: 1.2rem; justify-items: start; align-content: center; min-height: 60svh; }
+</style>

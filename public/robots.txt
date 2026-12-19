@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sage-rebirth.github.io/abhinav-profile/sitemap-index.xml

@@ -1,0 +1,6 @@
+{
+  "repo": "iac-ai-agent",
+  "title": "Infrastructure agent",
+  "domains": ["devops", "cloud", "ai"],
+  "tools": ["Terraform", "CrewAI", "GitHub Actions", "Python"]
+}

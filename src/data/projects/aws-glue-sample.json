@@ -1,0 +1,6 @@
+{
+  "repo": "aws-glue-sample",
+  "title": "AWS Glue pipeline",
+  "domains": ["cloud"],
+  "tools": ["AWS Glue", "Amazon S3"]
+}

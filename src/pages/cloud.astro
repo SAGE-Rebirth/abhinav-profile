@@ -1,0 +1,23 @@
+---
+import DomainPage from '../components/DomainPage.astro';
+import credly from '../data/badges.json';
+---
+
+<DomainPage domain="cloud">
+  <section class="wrap">
+    <h2>Training badges</h2>
+    <p class="soft">Issued by Google Cloud and AWS Educate, and verifiable on Credly.</p>
+    <ul>
+      {credly.badges.map((b) => (
+        <li><a href={`https://www.credly.com/badges/${b.id}`}>{b.name}</a> <span class="soft">{b.issuer}, {b.year}</span></li>
+      ))}
+    </ul>
+    <p><a href={credly.source}>See all badges on Credly</a></p>
+  </section>
+</DomainPage>
+
+<style>
+  section { display: grid; gap: 0.8rem; padding-top: 3.5rem; }
+  ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr)); gap: 0.9rem 3rem; padding-block: 0.8rem; }
+  li span { display: block; font-size: 0.9rem; }
+</style>

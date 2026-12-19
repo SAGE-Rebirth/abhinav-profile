@@ -1,0 +1,6 @@
+{
+  "repo": "drone-disease-detection",
+  "title": "Crop disease drones",
+  "domains": ["ai"],
+  "tools": ["YOLO", "FastAPI", "ArduPilot"]
+}

@@ -1,0 +1,46 @@
+name: Find new projects
+
+# Opens one issue per new public repository. Nothing reaches the site from here:
+# the owner decides by adding a label, which starts approve.yml.
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: discover
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Ask for approval of each new repository
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          chmod -R a+rwX .
+          gh label create project-approval --color 93b9d6 --description "A repository waiting for a decision" --force
+          gh label create approved --color 8fc2a2 --description "Put this project on the site" --force
+          gh label create held --color a9b5b8 --description "Keep this project off the site" --force
+          for field in devops cloud ai; do
+            gh label create "$field" --color d99a62 --description "Add before approving to choose the field" --force
+          done
+          gh issue list --label project-approval --state all --limit 1000 --json title --jq '.[].title' > asked.txt
+          make discover > found.jsonl
+          jq -c . found.jsonl | while read -r line; do
+            title="Approve project: $(jq -r .repo <<< "$line")"
+            if grep -Fxq "$title" asked.txt; then continue; fi
+            jq -r '"\(.url)\n\n\(.description)\n\nSuggested fields: \(.domains | join(", "))\n\n- Add the label **approved** to put it on the site. To choose the fields yourself, add `devops`, `cloud` or `ai` first.\n- Add the label **held** to keep it off."' <<< "$line" > body.md
+            gh issue create --title "$title" --label project-approval --body-file body.md
+          done

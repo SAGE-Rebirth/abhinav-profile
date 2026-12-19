@@ -1,0 +1,196 @@
+/*
+ * True black belongs to the event horizon alone. The page is a blue-grey dusk, so the hole
+ * always reads as darker than the space around it.
+ */
+:root {
+  color-scheme: dark;
+  --dusk: #1b232a;
+  --dusk-rgb: 27, 35, 42;
+  --dusk-raised: #243039;
+  --line: #3a4953;
+  --ink: #e4e6e1;
+  --ink-soft: #a9b5b8;
+  --copper: #d99a62;
+  --sky: #93b9d6;
+  --sage: #8fc2a2;
+  --light: var(--copper);
+  --gutter: clamp(1.1rem, 4vw, 4rem);
+  --measure: 62ch;
+  font-family: "Mona Sans Variable", system-ui, sans-serif;
+  font-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+  line-height: 1.6;
+  background: var(--dusk);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+}
+[data-domain="devops"] {
+  --light: var(--copper);
+  --light-rgb: 217, 154, 98;
+}
+[data-domain="cloud"] {
+  --light: var(--sky);
+  --light-rgb: 147, 185, 214;
+}
+[data-domain="ai"] {
+  --light: var(--sage);
+  --light-rgb: 143, 194, 162;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  overflow-x: clip;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+ul,
+ol {
+  list-style: none;
+}
+fieldset {
+  border: 0;
+  min-width: 0;
+}
+h1,
+h2,
+h3 {
+  font-weight: 560;
+  line-height: 1.08;
+  text-wrap: balance;
+  letter-spacing: -0.015em;
+}
+h1 {
+  font-size: clamp(2.2rem, 1.3rem + 3.8vw, 4.6rem);
+  font-stretch: 112%;
+}
+h2 {
+  font-size: clamp(1.5rem, 1.2rem + 1.3vw, 2.3rem);
+  font-stretch: 108%;
+}
+h3 {
+  font-size: 1.15rem;
+  font-stretch: 105%;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+p {
+  text-wrap: pretty;
+  max-width: var(--measure);
+}
+a {
+  color: inherit;
+  text-decoration-color: var(--light);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+img,
+canvas {
+  display: block;
+}
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+.wrap {
+  padding-inline: var(--gutter);
+  max-width: 96rem;
+  margin-inline: auto;
+}
+.lead {
+  font-size: clamp(1.1rem, 1rem + 0.6vw, 1.45rem);
+  line-height: 1.45;
+}
+.soft {
+  color: var(--ink-soft);
+}
+.skip {
+  position: absolute;
+  left: var(--gutter);
+  top: -5rem;
+  z-index: 30;
+  background: var(--ink);
+  color: var(--dusk);
+  padding: 0.6rem 1rem;
+  border-radius: 4px;
+}
+.skip:focus {
+  top: 0.8rem;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0.6rem 1.4rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--dusk);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button:hover {
+  background: #fff;
+}
+.button.quiet {
+  background: none;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.button.quiet:hover {
+  box-shadow: inset 0 0 0 1px var(--ink-soft);
+}
+
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.28s;
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

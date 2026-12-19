@@ -1,0 +1,6 @@
+{
+  "repo": "estateflow",
+  "title": "EstateFlow",
+  "domains": ["ai", "cloud"],
+  "tools": ["FastAPI", "MongoDB Atlas", "Gemini", "Next.js", "Redis", "LangChain"]
+}

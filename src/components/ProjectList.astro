@@ -1,0 +1,30 @@
+---
+import { formatDay, plural } from '../lib/building.ts';
+import type { Project } from '../lib/projects.ts';
+import { href } from '../lib/url.ts';
+
+interface Props {
+  projects: Project[];
+}
+const { projects } = Astro.props;
+---
+
+<ul class="list">
+  {projects.map((p) => (
+    <li data-domain={p.style}>
+      <h3><a href={href(`projects/${p.id}/`)}>{p.title}</a></h3>
+      <p>{p.description}</p>
+      <p class="soft meta">{plural(p.days.length, 'floor')}, last built {formatDay(p.days.at(-1)?.[0] ?? '')}</p>
+    </li>
+  ))}
+</ul>
+
+<style>
+  li {
+    display: grid; grid-template-columns: minmax(12rem, 1fr) minmax(0, 2.4fr) minmax(11rem, auto); gap: 0.4rem 2.5rem;
+    padding-block: 1.2rem; border-top: 1px solid var(--line); align-items: baseline;
+  }
+  .meta { font-size: 0.9rem; }
+  h3 a { display: inline-block; padding-block: 0.2rem; }
+  @media (max-width: 60rem) { li { grid-template-columns: 1fr; } }
+</style>
