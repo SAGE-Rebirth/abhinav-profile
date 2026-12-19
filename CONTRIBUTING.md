@@ -4,7 +4,7 @@
 2. Build it with `make dev`.
 3. Run `make verify`. It runs the same checks as CI.
 4. Push. CI tests the branch and publishes it to the dev site.
-5. Open a pull request into `main`. Merging publishes it to prod.
+5. Integration tests run on the dev site. If they pass, the branch is promoted to `main` and prod. See [From dev to prod](docs/deployment.md#from-dev-to-prod).
 
 ## Conventions
 
