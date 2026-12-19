@@ -17,5 +17,5 @@ updates:
     groups:
       all: { patterns: ["*"] }
   - package-ecosystem: docker
-    directories: [/docker, /bake]
+    directory: /docker
     schedule: { interval: monthly }

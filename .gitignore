@@ -5,6 +5,4 @@ dist/
 test-results/
 playwright-report/
 .lighthouse/
-bake/out/
 .DS_Store
-.stills/
