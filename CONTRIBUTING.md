@@ -8,6 +8,7 @@
 
 ## Conventions
 
+- Any other branch: open a pull request, and it merges itself once the checks pass. A draft waits.
 - One change per commit, so any of them can be reverted on its own.
 - Commit messages start with a type: `feat:`, `fix:`, `content:`, `docs:`, `chore:`, `ci:`.
 - New logic gets a unit test. New behaviour a visitor can see gets a browser test.

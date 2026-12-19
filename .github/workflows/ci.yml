@@ -1,6 +1,7 @@
 name: CI
 
 # A feat/* push that passes goes to the dev site, and deploy.yml takes it to prod from there.
+# Any other pull request from this repository is merged as soon as it passes.
 on:
   push:
     branches: ["feat/**"]
@@ -38,3 +39,31 @@ jobs:
       - run: gh workflow run deploy.yml --ref main --repo "$GITHUB_REPOSITORY"
         env:
           GH_TOKEN: ${{ github.token }}
+
+  merge:
+    name: Merge
+    needs: checks
+    # Only the owner's and Dependabot's pull requests, never a fork's. A draft waits.
+    if: >-
+      github.event_name == 'pull_request' &&
+      !github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      (github.event.pull_request.user.login == github.repository_owner ||
+       github.event.pull_request.user.login == 'dependabot[bot]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      TESTED: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: Merge the tested commit
+        run: gh pr merge "$PR" --merge --match-head-commit "$TESTED"
+      - name: Deploy prod
+        # A merge made with this token does not start workflows by itself.
+        run: gh workflow run deploy.yml --ref main

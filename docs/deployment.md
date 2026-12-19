@@ -13,7 +13,7 @@ GitHub Pages gives a repository one site, so both environments live in it.
 
 | File           | Runs on                           | Does                                                                    |
 | -------------- | --------------------------------- | ----------------------------------------------------------------------- |
-| `ci.yml`       | pull requests, `feat/*` pushes    | All checks, and refreshes the dev site after a `feat/*` push            |
+| `ci.yml`       | pull requests, `feat/*` pushes    | All checks, then refreshes the dev site (`feat/*`) or merges (others)   |
 | `deploy.yml`   | `main` pushes, daily at 08:00 IST | Refreshes commit data, builds both sites, deploys, promotes dev to prod |
 | `discover.yml` | daily at 07:30 IST                | Opens approval issues for new repositories                              |
 | `approve.yml`  | owner adds `approved` or `held`   | Tests, commits the decision, publishes                                  |
@@ -36,6 +36,12 @@ Promotion never merges or forces. It needs a branch that contains everything in 
 Only the branch on the dev site, the most recently updated `feat/*`, can be promoted. Keep unfinished work on a branch with another prefix, such as `wip/*`: CI does not run there and it never reaches dev or prod.
 
 To run the same tests yourself: `make integration`.
+
+## Pull requests merge themselves
+
+A pull request from a branch of this repository is merged and deployed as soon as every check passes, if the owner or Dependabot opened it. Open it as a draft to hold it back. Pull requests from forks always wait for the owner.
+
+A pull request from a `feat/*` branch takes the route above instead, through dev. GitHub marks it as merged when the branch is promoted.
 
 ## Roll back
 

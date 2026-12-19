@@ -1,8 +1,10 @@
+# These pull requests merge themselves once the checks pass, so new versions wait a week first.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
     groups:
       all: { patterns: ["*"] }
     ignore:
@@ -14,8 +16,10 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
     groups:
       all: { patterns: ["*"] }
   - package-ecosystem: docker
     directory: /docker
     schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
