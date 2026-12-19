@@ -50,7 +50,8 @@ self.addEventListener('fetch', (event) => {
       (async () => {
         const cache = await caches.open(PAGES);
         try {
-          const res = await fetch(request);
+          // Ask the server each time: the browser's own cache could still hold the previous release.
+          const res = await fetch(request, { cache: 'no-cache' });
           if (res.ok) event.waitUntil(cache.put(url.pathname, res.clone()));
           return res;
         } catch {

@@ -19,6 +19,7 @@ Pages doesn't allow custom cache headers. `integrations/sw.template.js` makes up
 
 - Files in `_astro/` have a content hash in their name, so they are cached until a deploy drops them.
 - Pages are always fetched fresh, with the last copy used offline.
+- Pages are checked with the server on every visit, so returning visitors get a new release at once instead of after GitHub's ten-minute cache.
 - The worker only touches caches under its own path, because other projects share the `github.io` origin.
 
 ## Security

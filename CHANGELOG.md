@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.1, 2026-12-19
+
+- Returning visitors see a new release at once. The browser could show the previous one for up to ten minutes.
+
 ## 2.0.0, 2026-12-19
 
 - New black hole: a disc of fine glowing rings with light racing along them, over a moving horizon.

@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 
@@ -168,6 +171,35 @@ test('a visited page opens offline', async ({ page, context }, info) => {
   await context.setOffline(true);
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('DevOps');
+});
+
+test('a returning visitor gets a new release at once', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'one browser is enough for the worker logic');
+  test.skip(!!process.env.SITE_URL, 'needs the local build');
+  // Serves the built worker with the ten-minute cache GitHub Pages puts on every file.
+  const worker = readFileSync('dist/sw.js');
+  let release = 'old';
+  const server = createServer((req, res) => {
+    const isWorker = req.url === '/site/sw.js';
+    res.setHeader('cache-control', 'max-age=600');
+    res.setHeader('content-type', isWorker ? 'text/javascript' : 'text/html');
+    res.end(
+      isWorker ? worker : `<h1>${release}</h1><script>navigator.serviceWorker.register('sw.js')</script>`,
+    );
+  });
+  await new Promise<void>((ready) => server.listen(0, '127.0.0.1', ready));
+  try {
+    const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/site/`;
+    await page.goto(url);
+    await page.waitForFunction(() => navigator.serviceWorker.controller);
+    release = 'new';
+    await page.goto('about:blank');
+    await page.goto(url);
+    await expect(page.getByRole('heading')).toHaveText('new');
+  } finally {
+    server.closeAllConnections();
+    server.close();
+  }
 });
 
 test('the black hole shader compiles and draws a dark centre', async ({ page }, info) => {
