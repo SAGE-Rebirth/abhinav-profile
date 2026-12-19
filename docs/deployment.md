@@ -11,14 +11,18 @@ GitHub Pages gives a repository one site, so both environments live in it.
 
 ## Workflows
 
-| File           | Runs on                           | Does                                                             |
-| -------------- | --------------------------------- | ---------------------------------------------------------------- |
-| `ci.yml`       | pull requests, `feat/*` pushes    | All checks. After a `feat/*` push it also refreshes the dev site |
-| `deploy.yml`   | `main` pushes, daily at 08:00 IST | All checks, refreshes commit data, builds both sites, deploys    |
-| `discover.yml` | daily at 07:30 IST                | Opens approval issues for new repositories                       |
-| `approve.yml`  | owner adds `approved` or `held`   | Tests, commits the decision, publishes                           |
+| File           | Runs on                           | Does                                                                    |
+| -------------- | --------------------------------- | ----------------------------------------------------------------------- |
+| `ci.yml`       | pull requests, `feat/*` pushes    | All checks, and refreshes the dev site after a `feat/*` push            |
+| `deploy.yml`   | `main` pushes, daily at 08:00 IST | Refreshes commit data, builds both sites, deploys, promotes dev to prod |
+| `discover.yml` | daily at 07:30 IST                | Opens approval issues for new repositories                              |
+| `approve.yml`  | owner adds `approved` or `held`   | Tests, commits the decision, publishes                                  |
+| `checks.yml`   | called by `ci.yml`, `deploy.yml`  | Every check, side by side                                               |
+| `browsers.yml` | called by `checks.yml` and others | The browser tests, split over four machines                             |
 
 A failing check stops the deployment and the current site stays up. A broken `feat/*` branch only costs the dev site.
+
+`deploy.yml` skips the checks when they have already passed on the same commit. The jobs run in the images the Dockerfiles start from, through `.github/scripts/in-image.sh`, because building our own images took longer than the checks.
 
 ## From dev to prod
 

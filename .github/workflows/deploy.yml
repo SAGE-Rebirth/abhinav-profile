@@ -20,14 +20,37 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  verify:
-    uses: ./.github/workflows/ci.yml
+  known:
+    name: Already checked?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
-      actions: write # only used by the feat/* job, which is skipped here
+      checks: read
+    outputs:
+      passed: ${{ steps.look.outputs.passed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: look
+        run: echo "passed=$(bash .github/scripts/passed.sh "$GITHUB_SHA")" | tee -a "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  checks:
+    name: Checks
+    needs: known
+    if: needs.known.outputs.passed != 'true'
+    uses: ./.github/workflows/checks.yml
 
   build:
-    needs: verify
+    name: Build
+    needs: [known, checks]
+    # Skipped checks mean they passed on this exact commit before.
+    if: >-
+      !cancelled() && needs.known.result == 'success' &&
+      (needs.checks.result == 'success' || needs.known.outputs.passed == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -38,23 +61,18 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: main
           fetch-depth: 0
           persist-credentials: false
-      - name: Let the container write to the checkout
-        run: |
-          git config core.fileMode false
-          chmod -R a+rwX .
       - name: Refresh commit data
         id: sync
         continue-on-error: true # the snapshot in the repository still works
-        run: make sync
+        run: bash .github/scripts/in-image.sh app 'npm run -s sync'
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - if: steps.sync.outcome == 'failure'
         run: echo "::warning::GitHub data could not be refreshed, so the site uses the last snapshot."
       - name: Build the live site
-        run: make prod
+        run: bash .github/scripts/in-image.sh app 'npm run build'
         env:
           PUBLIC_CONTACT_EMAIL: ${{ vars.PUBLIC_CONTACT_EMAIL }}
       - name: Build the dev site
@@ -64,8 +82,8 @@ jobs:
           branch=$(git for-each-ref --sort=-committerdate --count=1 --format='%(refname:short)' 'refs/remotes/origin/feat/*')
           if [ -z "$branch" ]; then echo "No feat/* branch, so no dev site."; exit 0; fi
           git worktree add --detach "$RUNNER_TEMP/dev" "$branch"
-          chmod -R a+rwX "$RUNNER_TEMP/dev"
-          make -C "$RUNNER_TEMP/dev" dev-build
+          script="$PWD/.github/scripts/in-image.sh"
+          (cd "$RUNNER_TEMP/dev" && SITE_ENV=dev SITE_BASE=/abhinav-profile/dev/ bash "$script" app 'npm run build')
           mkdir -p "$RUNNER_TEMP/site" && cp -R dist/. "$RUNNER_TEMP/site/"
           cp -R "$RUNNER_TEMP/dev/dist" "$RUNNER_TEMP/site/dev"
           sha=$(git rev-parse "$branch")
@@ -77,7 +95,7 @@ jobs:
         id: candidate
         # Pushes to main and the daily refresh never promote anything.
         if: github.event_name == 'workflow_dispatch' && steps.dev.outputs.sha != ''
-        run: bash scripts/candidate.sh
+        run: bash .github/scripts/candidate.sh
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ steps.dev.outputs.sha }}
@@ -87,7 +105,10 @@ jobs:
           path: ${{ env.SITE || 'dist' }}
 
   deploy:
+    name: Publish
     needs: build
+    # Spelled out, because skipped checks would otherwise skip everything after them.
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -100,34 +121,37 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
-  integration:
-    name: Integration tests on dev
+  wait:
+    name: Wait for dev
     needs: [build, deploy]
-    if: needs.build.outputs.candidate != ''
+    if: ${{ !cancelled() && needs.deploy.result == 'success' && needs.build.outputs.candidate != '' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     env:
       SHA: ${{ needs.build.outputs.candidate }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ needs.build.outputs.candidate }}
-          persist-credentials: false
-      - name: Let the container write to the checkout
-        run: chmod -R a+rwX .
       - name: Wait until dev serves this commit
         run: |
-          for _ in $(seq 1 30); do
+          for _ in $(seq 1 60); do
             if [ "$(curl -fsS "https://sage-rebirth.github.io/abhinav-profile/dev/version.txt?$SHA-$RANDOM")" = "$SHA" ]; then exit 0; fi
-            sleep 10
+            sleep 5
           done
           echo "::error::dev still does not serve $SHA after 5 minutes"
           exit 1
-      - run: make integration
+
+  integration:
+    name: Integration tests on dev
+    needs: [build, wait]
+    if: ${{ !cancelled() && needs.wait.result == 'success' }}
+    uses: ./.github/workflows/browsers.yml
+    with:
+      site_url: https://sage-rebirth.github.io/abhinav-profile/dev/
+      ref: ${{ needs.build.outputs.candidate }}
 
   promote:
     name: Promote dev to prod
     needs: [build, integration]
+    if: ${{ !cancelled() && needs.integration.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

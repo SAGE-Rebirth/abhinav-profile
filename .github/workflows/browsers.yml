@@ -1,0 +1,53 @@
+name: Browser tests
+
+# The browser, phone and accessibility tests, split over machines so that none waits for another.
+# Tests a fresh build of this commit, or the deployed site at site_url.
+on:
+  workflow_call:
+    inputs:
+      site_url:
+        type: string
+        default: ""
+      ref:
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Together these must cover every project in playwright.config.ts.
+          - { name: "Desktop, part 1", tests: "--project=desktop --shard=1/2" }
+          - { name: "Desktop, part 2", tests: "--project=desktop --shard=2/2" }
+          - { name: "Android phone", tests: "--project=phone" }
+          - { name: "iPhone and Firefox", tests: "--project=iphone --project=firefox" }
+    env:
+      SITE_URL: ${{ inputs.site_url }}
+      TESTS: ${{ matrix.tests }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - name: Test a fresh build
+        if: inputs.site_url == ''
+        run: bash .github/scripts/in-image.sh e2e "npm run build; npx playwright test --trace off $TESTS"
+      - name: Test the deployed site
+        if: inputs.site_url != ''
+        run: bash .github/scripts/in-image.sh e2e "npx playwright test --trace off $TESTS"
+      - name: Keep the results of a failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-results-${{ strategy.job-index }}${{ inputs.site_url && '-deployed' || '' }}
+          path: test-results
+          if-no-files-found: ignore
+          retention-days: 7
