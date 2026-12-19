@@ -12,7 +12,9 @@ const BUDGET: Record<string, number> = {
 const base = `http://127.0.0.1:4321${process.env.SITE_BASE ?? '/abhinav-profile/'}`;
 mkdirSync('.lighthouse', { recursive: true });
 
-const server = spawn('npx', ['astro', 'preview', '--host', '127.0.0.1'], { stdio: 'ignore' });
+const server = spawn('npx', ['astro', 'preview', '--host', '127.0.0.1', '--ignore-lock'], {
+  stdio: 'ignore',
+});
 let failed = false;
 try {
   for (let i = 0; ; i++) {

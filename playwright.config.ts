@@ -15,7 +15,7 @@ export default defineConfig({
   use: { baseURL: deployed || local },
   webServer: deployed
     ? undefined
-    : { command: 'npx astro preview --host 127.0.0.1', url: local, reuseExistingServer: false },
+    : { command: 'npx astro preview --host 127.0.0.1 --ignore-lock', url: local, reuseExistingServer: false },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'phone', use: { ...devices['Pixel 7'] } },

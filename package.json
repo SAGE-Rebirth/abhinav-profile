@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "astro dev --host 0.0.0.0",
     "build": "astro build",
-    "preview": "astro preview --host 0.0.0.0",
+    "preview": "astro preview --host 0.0.0.0 --ignore-lock",
     "check": "astro check",
     "lint": "biome check .",
     "format": "biome check --write .",
