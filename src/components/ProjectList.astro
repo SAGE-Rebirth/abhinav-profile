@@ -1,30 +1,54 @@
 ---
 import { formatDay, plural } from '../lib/building.ts';
+import { storeyHeight } from '../lib/iso.ts';
 import type { Project } from '../lib/projects.ts';
 import { href } from '../lib/url.ts';
 
+/** Needs <Buildings> on the same page. City brings it along. */
 interface Props {
   projects: Project[];
 }
 const { projects } = Astro.props;
+const top = (p: Project) => p.days.length * storeyHeight(p.days.length, 36) + 36;
+// Short buildings share one scale, so height still says how long a project has run.
+const box = (p: Project) => Math.max(108, top(p) + 12);
 ---
 
 <ul class="list">
   {projects.map((p) => (
-    <li data-domain={p.style}>
-      <h3><a href={href(`projects/${p.id}/`)}>{p.title}</a></h3>
-      <p>{p.description}</p>
-      <p class="soft meta">{plural(p.days.length, 'floor')}, last built {formatDay(p.days.at(-1)?.[0] ?? '')}</p>
+    <li data-district={p.district}>
+      <svg viewBox={`-50 ${-box(p)} 100 ${box(p) + 26}`} aria-hidden="true">
+        <path class="plate" d="M-46 0L0 23L46 0L0 -23Z" />
+        <path class="side-l" d="M-46 0L0 23V29L-46 6Z" /><path class="side-r" d="M46 0L0 23V29L46 6Z" />
+        <use href={`#b-${p.id}`} transform="scale(0.86)" />
+      </svg>
+      <div>
+        <h3><a href={href(`projects/${p.id}/`)}>{p.title}</a></h3>
+        <p>{p.description}</p>
+        <p class="meta"><b>{plural(p.days.length, 'floor')}</b>, last built {formatDay(p.days.at(-1)?.[0] ?? '')}</p>
+      </div>
     </li>
   ))}
 </ul>
 
 <style>
+  .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr)); gap: 1.1rem; }
   li {
-    display: grid; grid-template-columns: minmax(12rem, 1fr) minmax(0, 2.4fr) minmax(11rem, auto); gap: 0.4rem 2.5rem;
-    padding-block: 1.2rem; border-top: 1px solid var(--line); align-items: baseline;
+    position: relative; display: grid; grid-template-columns: 6.4rem 1fr; gap: 1.2rem; align-items: end; padding: 1.3rem 1.4rem 1.3rem 0.9rem; border-radius: 16px;
+    background: linear-gradient(150deg, color-mix(in srgb, var(--c-ground) 55%, transparent), rgba(13, 19, 48, 0.72) 65%);
+    transition: transform 0.35s cubic-bezier(0.2, 1.2, 0.4, 1), background-color 0.3s;
   }
-  .meta { font-size: 0.9rem; }
-  h3 a { display: inline-block; padding-block: 0.2rem; }
-  @media (max-width: 60rem) { li { grid-template-columns: 1fr; } }
+  li:hover { transform: translateY(-5px); background-color: color-mix(in srgb, var(--c-left) 16%, transparent); }
+  li > div { align-self: center; display: grid; gap: 0.45rem; }
+  svg { width: 100%; height: 8.6rem; overflow: visible; }
+  .plate { fill: var(--c-ground); }
+  .side-l { fill: var(--c-left); }
+  .side-r { fill: var(--c-right); }
+  h3 a { text-decoration: none; display: inline-block; }
+  h3 a::after { content: ''; position: absolute; inset: 0; border-radius: 16px; }
+  h3 a:focus-visible { outline: none; }
+  h3 a:focus-visible::after { outline: 2px solid var(--ink); outline-offset: 2px; }
+  p { font-size: 0.95rem; line-height: 1.5; color: #d0d9fa; }
+  .meta { font-size: 0.88rem; color: var(--ink-soft); }
+  .meta b { color: var(--c-tint); }
 </style>

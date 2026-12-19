@@ -5,14 +5,16 @@ import Base from '../../layouts/Base.astro';
 import { getProjects } from '../../lib/projects.ts';
 
 const projects = await getProjects();
+const floors = projects.reduce((n, p) => n + p.days.length, 0);
 ---
 
 <Base title="Projects: Abhinav Pavithran" description="Every public project as a miniature data centre, one floor for each day of commits.">
-  <section class="wrap head">
-    <h1>Projects</h1>
-    <p class="lead">Open a building to walk through its history, one floor for each day of commits.</p>
+  <section class="wrap map">
+    <City projects={projects} full>
+      <h1 class="shine">Projects</h1>
+      <p class="soft">{floors} days of commits across {projects.length} projects</p>
+    </City>
   </section>
-  <City projects={projects} />
   <section class="wrap all">
     <h2>All {projects.length}, newest first</h2>
     <ProjectList projects={projects} />
@@ -20,7 +22,8 @@ const projects = await getProjects();
 </Base>
 
 <style>
-  .head { display: grid; gap: 0.8rem; padding-block: 1.5rem 1rem; }
-  .all { padding-top: 4rem; }
-  .all h2 { margin-bottom: 1.5rem; }
+  .map { padding-top: 1.5rem; }
+  .map h1 { font-size: clamp(2.5rem, 1rem + 4.4vw, 5rem); }
+  .all { padding-top: 5rem; }
+  .all h2 { margin-bottom: 1.8rem; }
 </style>

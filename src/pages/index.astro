@@ -17,7 +17,7 @@ const floors = projects.reduce((n, p) => n + p.days.length, 0);
   <div class="scene" data-scene>
     <div class="stage">
       <section class="projects wrap" aria-labelledby="projects-title">
-        <City projects={projects}>
+        <City projects={projects} full>
           <h2 id="projects-title">{floors} days of commits</h2>
           <p class="soft">across {projects.length} projects</p>
         </City>

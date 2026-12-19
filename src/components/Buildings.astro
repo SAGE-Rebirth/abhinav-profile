@@ -1,0 +1,73 @@
+---
+import { brightness } from '../lib/building.ts';
+import { building, storeyHeight } from '../lib/iso.ts';
+import type { Project } from '../lib/projects.ts';
+
+/** Draws every building once, hidden. Cities and lists place copies with <use href="#b-…">. */
+interface Props {
+  projects: Project[];
+  size?: number;
+}
+const { projects, size = 36 } = Astro.props;
+const shapes = projects.map((p) => {
+  const levels = p.days.map(([, n]) => brightness(n));
+  const seed = [...p.id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 99991, 7);
+  return { id: p.id, ...building(levels, size, storeyHeight(levels.length, size), seed) };
+});
+---
+
+<svg class="stock" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="shade-left" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.16"></stop>
+      <stop offset="1" stop-color="#050818" stop-opacity="0.3"></stop>
+    </linearGradient>
+    <linearGradient id="shade-right" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.08"></stop>
+      <stop offset="1" stop-color="#050818" stop-opacity="0.42"></stop>
+    </linearGradient>
+    <radialGradient id="lamp"><stop stop-color="#ffe3a3" stop-opacity="0.75"></stop><stop offset="1" stop-color="#ffb64d" stop-opacity="0"></stop></radialGradient>
+    <radialGradient id="cast"><stop stop-color="#02040f" stop-opacity="0.6"></stop><stop offset="1" stop-color="#02040f" stop-opacity="0"></stop></radialGradient>
+    {shapes.map((b) => (
+      <g id={`b-${b.id}`}>
+        <path class="wall-l" d={b.walls.left} /><path d={b.walls.left} fill="url(#shade-left)" />
+        <path class="wall-r" d={b.walls.right} /><path d={b.walls.right} fill="url(#shade-right)" />
+        <path class="pane-dim" d={b.windows.dim} />
+        <path class="pane-l" d={b.windows.left} />
+        <path class="pane-r" d={b.windows.right} />
+        <path class="pane-hot" d={b.windows.hot} />
+        <path class="trim" d={b.trim} />
+        <path class="roof" d={b.roof} /><path class="deck" d={b.deck} />
+        <path class="wall-l" d={b.plant.left} /><path class="wall-r" d={b.plant.right} /><path class="roof" d={b.plant.top} />
+        {b.fans.map((f) => <ellipse class="fan" cx={f.x} cy={f.y} rx={f.r} ry={f.r / 2} />)}
+        {b.mast > 0 && <path class="mast" d={`M0 ${-b.height - size * 0.16}v${-b.mast}`} />}
+      </g>
+    ))}
+    <g id="tree">
+      <ellipse cx="3" cy="1" rx="8" ry="3.4" fill="#02040f" opacity="0.35"></ellipse>
+      <path d="M0 1V-9" stroke="#8a6248" stroke-width="2.6"></path>
+      <ellipse cy="-16" rx="6.6" ry="9" fill="#3f8f68"></ellipse>
+      <ellipse cx="-1.6" cy="-17.6" rx="4.6" ry="6.6" fill="#74d39a"></ellipse>
+    </g>
+    <g id="lamppost">
+      <path d="M0 0V-19L4.6 -21.4" fill="none" stroke="#aab8e6" stroke-width="1.4"></path>
+      <circle cx="5.4" cy="-21" r="13" fill="url(#lamp)"></circle>
+      <circle cx="5.4" cy="-21" r="2.3" fill="#ffe9b8"></circle>
+    </g>
+  </defs>
+</svg>
+
+<style is:global>
+  .stock { position: absolute; }
+  .wall-l { fill: var(--c-left); }
+  .wall-r { fill: var(--c-right); }
+  .roof { fill: var(--c-top); }
+  .deck { fill: none; stroke: var(--c-left); stroke-width: 1; }
+  .trim { fill: none; stroke: var(--c-top); stroke-width: 1.1; stroke-opacity: 0.85; stroke-linejoin: round; }
+  .pane-l { fill: #ffeec0; }
+  .pane-r { fill: #f3cf95; }
+  .pane-hot { fill: #fffaf0; }
+  .pane-dim { fill: #0a1030; fill-opacity: 0.4; }
+  .fan { fill: var(--c-right); stroke: var(--c-left); stroke-width: 0.8; }
+  .mast { stroke: #c9d4ff; stroke-width: 1.2; }
+</style>

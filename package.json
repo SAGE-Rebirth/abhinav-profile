@@ -23,15 +23,13 @@
   "dependencies": {
     "@astrojs/sitemap": "3.7.8",
     "@fontsource-variable/mona-sans": "5.3.1",
-    "astro": "7.5.2",
-    "d3-force": "3.0.1"
+    "astro": "7.5.2"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@axe-core/playwright": "4.14.1",
     "@biomejs/biome": "2.6.11",
     "@playwright/test": "1.66.1",
-    "@types/d3-force": "3.0.10",
     "@types/node": "26.6.12",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
