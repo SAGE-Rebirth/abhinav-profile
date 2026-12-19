@@ -22,6 +22,13 @@ const fall = (page: Page, to: number) =>
 const building = (page: Page, title: string) =>
   page.locator('.view:visible .node', { hasText: title }).locator('.hit');
 
+/** Before the fall, either the sky has its backing or the hole has finished fading in over it. */
+const cityIsCovered = (page: Page) =>
+  page.evaluate(() => {
+    const style = (selector: string) => getComputedStyle(document.querySelector(selector) as Element);
+    return style('.sky').backgroundColor !== 'rgba(0, 0, 0, 0)' || style('canvas.hole').opacity === '1';
+  });
+
 /** Lets software rendering stand in for a GPU, so the shaders run on test machines. */
 const allowSoftwareGl = (page: Page) =>
   page.addInitScript(() => {
@@ -61,8 +68,7 @@ test('scrolling falls through the hole into the city, and a building opens its p
   await page.goto('');
   const intro = page.locator('.intro');
   await expect(intro).toBeVisible();
-  // The city must not show through while the hole is still loading.
-  await expect(page.locator('.sky')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  expect(await cityIsCovered(page)).toBe(true);
   await fall(page, 1);
   await expect(page.locator('[data-scene]')).toHaveClass(/inside/);
   await expect(intro).toBeHidden();
@@ -169,6 +175,9 @@ test('the black hole shader compiles and draws a dark centre', async ({ page }, 
   await allowSoftwareGl(page);
   await page.goto('');
   await page.waitForSelector('canvas.hole.ready');
+  expect(await cityIsCovered(page)).toBe(true);
+  await expect(page.locator('[data-scene]')).toHaveClass(/deep/);
+  expect(await cityIsCovered(page)).toBe(true);
   const [darkest, brightest] = await page.locator('canvas.hole').evaluate((el) => {
     const gl = (el as HTMLCanvasElement).getContext('webgl2');
     if (!gl) return [255, 0];
