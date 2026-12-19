@@ -1,0 +1,176 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, type Page, test } from '@playwright/test';
+
+const PAGES = [
+  '',
+  'projects/',
+  'projects/ai-blink-auth-app/',
+  'devops/',
+  'cloud/',
+  'ai/',
+  'work-with-me/',
+  '404.html',
+];
+
+const fall = (page: Page, to: number) =>
+  page.evaluate((f) => {
+    const scene = document.querySelector<HTMLElement>('[data-scene]');
+    if (scene) scrollTo({ top: (scene.offsetHeight - innerHeight) * f, behavior: 'instant' });
+  }, to);
+
+for (const path of PAGES) {
+  test(`${path || 'home'}: no errors, no sideways scroll, accessible`, async ({ page }) => {
+    const problems: string[] = [];
+    page.on('pageerror', (e) => problems.push(e.message));
+    page.on('console', (m) => m.type() === 'error' && problems.push(m.text()));
+    await page.goto(path);
+    await expect(page.locator('h1')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(
+      0,
+    );
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual([]);
+    expect(problems).toEqual([]);
+  });
+}
+
+test('scrolling falls through the hole into the city, and a building opens its project', async ({ page }) => {
+  await page.goto('');
+  const intro = page.locator('.intro');
+  await expect(intro).toBeVisible();
+  // The city must not show through while the hole is still loading.
+  await expect(page.locator('.sky')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await fall(page, 1);
+  await expect(page.locator('[data-scene]')).toHaveClass(/inside/);
+  await expect(intro).toBeHidden();
+  const building = page.getByRole('link', { name: /^OpenML/ }).first();
+  await building.click();
+  await expect(page.getByRole('heading', { level: 1, name: 'OpenML' })).toBeVisible();
+});
+
+test('every building can be clicked, none is buried under another', async ({ page }) => {
+  await page.goto('projects/');
+  const blocked = await page.evaluate(() => {
+    const out: string[] = [];
+    for (const node of document.querySelectorAll<HTMLElement>('.node')) {
+      node.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+      const r = node.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+      if (!node.contains(hit)) out.push(node.textContent ?? '');
+    }
+    return out;
+  });
+  expect(blocked).toEqual([]);
+});
+
+test('picking a floor opens the tower there and links to that day', async ({ page }) => {
+  await page.goto('projects/iac-ai-agent/');
+  const floor = page.locator('li[data-floor="2"]');
+  await floor.locator('button').click();
+  await expect(floor.locator('button')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('li.lifted')).toHaveCount((await page.locator('li[data-floor]').count()) - 3);
+  await expect(page.locator('.day')).toHaveText((await floor.getAttribute('data-label')) ?? '-');
+  await expect(page.locator('.day-link')).toHaveAttribute(
+    'href',
+    /github\.com\/SAGE-Rebirth\/iac-ai-agent\/commits\?author=.*since=.*until=/,
+  );
+});
+
+test('the message form asks what fits, checks answers and writes the message', async ({ page }) => {
+  await page.goto('work-with-me/#sponsor');
+  await expect(page.getByLabel('Which project would you like to support?')).toBeVisible();
+  await expect(page.getByLabel('What do you need built?')).toBeHidden();
+  const write = page.getByRole('button', { name: 'Write my message' });
+  await write.click();
+  await expect(page.getByLabel('Your message')).toBeHidden();
+  await page.getByLabel('Which project would you like to support?').fill('OpenML');
+  await page.getByLabel('Your name').fill('Asha');
+  await page.getByLabel(/so I can reply/).fill('asha@example.com');
+  await write.click();
+  await expect(page.getByLabel('Your message')).toHaveValue(/Sponsorship[\s\S]*Asha[\s\S]*OpenML/);
+  await expect(page.getByRole('status')).not.toBeEmpty();
+});
+
+test('with reduced motion the city follows the hole without a pinned scroll', async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  await page.goto('');
+  const ratio = await page
+    .locator('[data-scene]')
+    .evaluate((el) => (el as HTMLElement).offsetHeight / innerHeight);
+  expect(ratio).toBeLessThan(3.2);
+  await page
+    .getByRole('link', { name: /^EstateFlow/ })
+    .first()
+    .click();
+  await expect(page.getByRole('heading', { level: 1, name: 'EstateFlow' })).toBeVisible();
+  await context.close();
+});
+
+test('every internal link leads somewhere', async ({ page, request }, info) => {
+  test.skip(info.project.name !== 'desktop', 'links are the same on every device');
+  const seen = new Set<string>();
+  for (const path of PAGES) {
+    await page.goto(path);
+    for (const href of await page
+      .locator('a[href]')
+      .evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href))) {
+      if (href.startsWith('http://127.0.0.1')) seen.add(href.split('#')[0] ?? href);
+    }
+  }
+  expect(seen.size).toBeGreaterThan(25);
+  for (const url of seen) expect((await request.get(url)).status(), url).toBe(200);
+});
+
+test('a visited page opens offline', async ({ page, context }, info) => {
+  test.skip(info.project.name !== 'desktop', 'one browser is enough for the worker logic');
+  await page.goto('devops/');
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.waitForFunction(() => navigator.serviceWorker.controller);
+  await page.reload();
+  await page.waitForFunction(async () => {
+    for (const name of await caches.keys())
+      if (name.includes(':pages:') && (await (await caches.open(name)).keys()).length) return true;
+    return false;
+  });
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('DevOps');
+});
+
+test('the black hole shader compiles and draws a dark centre', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'needs the software GL flag of Chromium');
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      type: string,
+      options?: object,
+    ) {
+      return original.call(this, type, {
+        ...options,
+        failIfMajorPerformanceCaveat: false,
+        preserveDrawingBuffer: true,
+      });
+    } as typeof original;
+  });
+  await page.goto('');
+  await page.waitForSelector('canvas.hole.ready');
+  const [darkest, brightest] = await page.locator('canvas.hole').evaluate((el) => {
+    const gl = (el as HTMLCanvasElement).getContext('webgl2');
+    if (!gl) return [255, 0];
+    const px = new Uint8Array(gl.drawingBufferWidth * gl.drawingBufferHeight * 4);
+    gl.readPixels(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    let low = 255;
+    let high = 0;
+    for (let i = 0; i < px.length; i += 4) {
+      low = Math.min(low, px[i] ?? 255);
+      high = Math.max(high, px[i] ?? 0);
+    }
+    return [low, high];
+  });
+  expect(darkest).toBeLessThan(3);
+  expect(brightest).toBeGreaterThan(200);
+});
