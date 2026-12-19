@@ -1,0 +1,6 @@
+{
+  "repo": "anomaly-detection-iot",
+  "title": "TinyML anomaly detection",
+  "domains": ["ai"],
+  "tools": ["PyTorch", "ONNX", "ESP32"]
+}

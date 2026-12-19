@@ -1,0 +1,6 @@
+{
+  "repo": "flask-mongodb",
+  "title": "Flask with MongoDB Atlas",
+  "domains": ["cloud"],
+  "tools": ["MongoDB Atlas", "Flask"]
+}

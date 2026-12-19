@@ -1,0 +1,6 @@
+{
+  "repo": "insurance-ai-agent",
+  "title": "InsureVoice",
+  "domains": ["ai"],
+  "tools": ["Gemini Live", "React"]
+}

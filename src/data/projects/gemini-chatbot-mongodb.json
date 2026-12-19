@@ -1,0 +1,6 @@
+{
+  "repo": "gemini-chatbot-mongodb",
+  "title": "Chat with your PDFs",
+  "domains": ["ai", "cloud"],
+  "tools": ["Gemini", "MongoDB Atlas", "FastAPI", "React"]
+}

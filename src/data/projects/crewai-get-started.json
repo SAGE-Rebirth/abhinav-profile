@@ -1,0 +1,6 @@
+{
+  "repo": "crewai-get-started",
+  "title": "CrewAI quickstart",
+  "domains": ["ai"],
+  "tools": ["CrewAI", "Python"]
+}

@@ -1,0 +1,6 @@
+{
+  "repo": "rds-mysql-string",
+  "title": "Amazon RDS quickstart",
+  "domains": ["cloud"],
+  "tools": ["Amazon RDS", "MySQL", "Python"]
+}

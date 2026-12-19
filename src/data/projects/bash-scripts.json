@@ -1,0 +1,6 @@
+{
+  "repo": "bash-scripts",
+  "title": "Server setup scripts",
+  "domains": ["devops"],
+  "tools": ["Bash", "Docker", "Jenkins", "AWS CLI"]
+}

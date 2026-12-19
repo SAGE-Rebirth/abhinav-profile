@@ -1,0 +1,6 @@
+{
+  "repo": "Action-project",
+  "title": "Django with GitHub Actions",
+  "domains": ["devops"],
+  "tools": ["GitHub Actions", "Docker", "Django"]
+}

@@ -1,0 +1,6 @@
+{
+  "repo": "ai-blink-auth-app",
+  "title": "Blink login",
+  "domains": ["ai"],
+  "tools": ["FastAPI", "React", "Redis", "InsightFace", "MediaPipe"]
+}
