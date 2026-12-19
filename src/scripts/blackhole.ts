@@ -1,4 +1,5 @@
 import { FRAGMENT, VERTEX } from './blackhole.glsl.ts';
+import { createProgram } from './gl.ts';
 import { createLoop, still } from './loop.ts';
 
 const UNIFORMS = [
@@ -10,7 +11,8 @@ const UNIFORMS = [
   'uRoll',
   'uZoom',
   'uReveal',
-  'uSky',
+  'uFloor',
+  'uDive',
   'uSteps',
   'uNoise',
 ] as const;
@@ -19,26 +21,6 @@ const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 const ease = (x: number) => x * x * (3 - 2 * x);
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const span = (x: number, from: number, to: number) => ease(clamp01((x - from) / (to - from)));
-
-function compile(gl: WebGL2RenderingContext): WebGLProgram {
-  const program = gl.createProgram();
-  for (const [type, source] of [
-    [gl.VERTEX_SHADER, VERTEX],
-    [gl.FRAGMENT_SHADER, FRAGMENT],
-  ] as const) {
-    const shader = gl.createShader(type);
-    if (!shader) throw new Error('Could not create a shader');
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    gl.attachShader(program, shader);
-    gl.deleteShader(shader);
-  }
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    throw new Error(`Black hole shader failed: ${gl.getProgramInfoLog(program)}`);
-  }
-  return program;
-}
 
 /** Tiling cloud noise, made once here instead of downloading a texture. */
 function noiseTexture(size = 256): Uint8Array {
@@ -78,6 +60,8 @@ function noiseTexture(size = 256): Uint8Array {
 export function mountBlackHole(scene: HTMLElement) {
   const canvas = scene.querySelector<HTMLCanvasElement>('canvas.hole');
   const title = scene.querySelector<HTMLElement>('.intro');
+  // Empty space after the stage. Scrolling past it is the fall.
+  const fall = scene.querySelector<HTMLElement>('.fall');
   if (!canvas || !title) return;
 
   // A caveat means software rendering: those devices keep the still picture instead.
@@ -92,36 +76,33 @@ export function mountBlackHole(scene: HTMLElement) {
   // Tabbing into the city from above jumps straight to it.
   scene.querySelector('.projects')?.addEventListener('focusin', () => {
     if (progress < 0.84 && !still.matches)
-      scrollTo({ top: scene.offsetTop + scene.offsetHeight - innerHeight, behavior: 'instant' });
+      scrollTo({ top: scene.offsetTop + (fall?.offsetHeight ?? 0), behavior: 'instant' });
   });
 
   let progress = 0;
   const readScroll = () => {
-    const room = scene.offsetHeight - innerHeight;
-    progress = still.matches || room < 10 ? 0 : clamp01(-scene.getBoundingClientRect().top / room);
+    const room = fall?.offsetHeight ?? 0;
+    const gone = -scene.getBoundingClientRect().top;
+    progress = still.matches || room < 10 ? 0 : clamp01(gone / room);
     scene.style.setProperty('--fall', progress.toFixed(4));
     // Once inside, the city takes over clicks and the keyboard.
     scene.classList.toggle('inside', progress > 0.84);
     scene.classList.toggle('falling', progress > 0.3);
-    // Until the fall is well under way, nothing of the city may show through.
-    scene.classList.toggle('deep', progress > 0.6);
     // While the stage is pinned nothing scrolls under the header, so it needs no backing.
-    document.documentElement.classList.toggle(
-      'pinned',
-      !still.matches && scene.getBoundingClientRect().bottom > innerHeight - 4,
-    );
+    document.documentElement.classList.toggle('pinned', !still.matches && gone < room - 4);
+    if (progress > 0.74) scene.dispatchEvent(new Event('arrive'));
   };
 
-  if (!gl) {
+  const showPhotograph = () => {
     scene.classList.add('no-gl');
     readScroll();
     addEventListener('scroll', readScroll, { passive: true });
-    return;
-  }
+  };
+  if (!gl) return showPhotograph();
 
   let uniforms = {} as Record<(typeof UNIFORMS)[number], WebGLUniformLocation | null>;
   const setup = () => {
-    const program = compile(gl);
+    const program = createProgram(gl, VERTEX, FRAGMENT);
     gl.useProgram(program);
     uniforms = Object.fromEntries(
       UNIFORMS.map((u) => [u, gl.getUniformLocation(program, u)]),
@@ -132,18 +113,19 @@ export function mountBlackHole(scene: HTMLElement) {
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.uniform1i(uniforms.uNoise, 0);
-    const sky = getComputedStyle(scene)
-      .getPropertyValue('--dusk-rgb')
-      .split(',')
-      .map((n) => Number(n) / 255);
-    gl.uniform3f(uniforms.uSky, sky[0] ?? 0, sky[1] ?? 0, sky[2] ?? 0);
   };
-  setup();
+  try {
+    setup();
+  } catch (error) {
+    // A driver that can't compile the shader gets the photograph too.
+    console.error(error);
+    return showPhotograph();
+  }
 
   const phone = matchMedia('(pointer: coarse)').matches;
   // Pixels traced per frame. Drops if the device can't keep up, so weak phones get a softer
   // picture and not a slow page.
-  let budget = phone ? 420_000 : 1_100_000;
+  let budget = phone ? 620_000 : 2_200_000;
   let steps = phone ? 90 : 120;
   const resize = () => {
     const w = canvas.clientWidth;
@@ -172,7 +154,7 @@ export function mountBlackHole(scene: HTMLElement) {
     if (gl.isContextLost()) return;
     shown = still.matches ? progress : mix(shown, progress, 1 - Math.exp(-delta * 9));
     const moving = Math.abs(shown - progress) > 0.0005;
-    loop.fps = moving ? 60 : 30;
+    loop.fps = moving || !phone ? 60 : 30;
 
     // Sustained slow frames while drawing at full rate mean the budget is too high.
     if (++seen > 20 && !still.matches) {
@@ -193,15 +175,17 @@ export function mountBlackHole(scene: HTMLElement) {
     gl.uniform2f(uniforms.uSize, canvas.width, canvas.height);
     gl.uniform2f(
       uniforms.uCentre,
-      mix(wide > 1 ? 0.36 * wide : 0, 0, settle),
-      mix(wide > 1 ? 0.16 : 0.3, 0, settle),
+      mix(wide > 1 ? 0.45 * wide : 0.04, 0, settle),
+      mix(wide > 1 ? 0.14 : 0.36, 0, settle),
     );
     gl.uniform1f(uniforms.uTime, time + 20);
-    gl.uniform1f(uniforms.uDistance, 24 * (2.1 / 24) ** dive);
-    gl.uniform1f(uniforms.uTilt, 0.115 + dive * 0.3 + look.y * 0.05 * (1 - dive));
-    gl.uniform1f(uniforms.uRoll, -0.24 + dive * 0.24 + look.x * 0.03 * (1 - dive));
-    gl.uniform1f(uniforms.uZoom, wide > 1 ? 2.5 : 2.5 * Math.min(1, wide * 1.45));
+    gl.uniform1f(uniforms.uDistance, 34 * (2.1 / 34) ** dive);
+    gl.uniform1f(uniforms.uTilt, 0.1 + dive * 0.32 + look.y * 0.05 * (1 - dive));
+    gl.uniform1f(uniforms.uRoll, -0.17 + dive * 0.17 + look.x * 0.03 * (1 - dive));
+    gl.uniform1f(uniforms.uZoom, wide > 1 ? 4.1 : 4.1 * Math.min(1, wide * 1.15));
     gl.uniform1f(uniforms.uReveal, span(shown, 0.7, 0.96));
+    gl.uniform1f(uniforms.uFloor, (wide > 1 ? -0.66 : -0.74) - span(shown, 0.04, 0.5) * 1.6);
+    gl.uniform1f(uniforms.uDive, span(shown, 0.03, 0.4));
     gl.uniform1i(uniforms.uSteps, steps);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (!canvas.classList.contains('ready')) canvas.classList.add('ready');
@@ -220,11 +204,18 @@ export function mountBlackHole(scene: HTMLElement) {
     },
     { passive: true },
   );
-  canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
+  // The sky keeps its backing until the picture has faded in, so the city can't show through.
+  // Dropping it then, and not during the fall, gives the browser time to paint the city.
+  canvas.addEventListener('transitionend', () => scene.classList.add('deep'), { once: true });
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    scene.classList.remove('deep');
+  });
   canvas.addEventListener('webglcontextrestored', () => {
     setup();
     resize();
     loop.poke();
+    scene.classList.add('deep');
   });
   readScroll();
 }

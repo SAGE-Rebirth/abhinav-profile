@@ -16,22 +16,22 @@ const floors = projects.reduce((n, p) => n + p.days.length, 0);
 >
   <div class="scene" data-scene>
     <div class="stage">
-      <section class="projects" aria-labelledby="projects-title">
-        <div class="wrap caption">
-          <h2 id="projects-title">Every building is a project</h2>
-          <p class="soft">Each floor is a day I worked on it, {floors} so far. Brighter windows were busier days. Links join projects that share tools.</p>
-        </div>
-        <City projects={projects} />
+      <section class="projects wrap" aria-labelledby="projects-title">
+        <City projects={projects}>
+          <h2 id="projects-title">{floors} days of commits</h2>
+          <p class="soft">across {projects.length} projects</p>
+        </City>
       </section>
       <div class="sky">
         <canvas class="hole" aria-hidden="true"></canvas>
         <div class="intro wrap">
-          <h1><span>Abhinav</span> <span>Pavithran</span></h1>
+          <h1 class="shine"><span>Abhinav</span> <span>Pavithran</span></h1>
           <p class="lead">I build cloud infrastructure, the pipelines that ship it, and AI agents that run on top.</p>
-          <p class="hint soft">Scroll to fall in</p>
+          <p class="hint"><span>Scroll to fall in</span></p>
         </div>
       </div>
     </div>
+    <div class="fall"></div>
     <span id="projects" class="landing"></span>
   </div>
 
@@ -45,8 +45,8 @@ const floors = projects.reduce((n, p) => n + p.days.length, 0);
   </section>
 
   <section class="wrap closing">
-    <h2>Have something to build, back or fund?</h2>
-    <p>Tell me what it is and I'll reply with how I'd approach it.</p>
+    <h2 class="shine">Have something to build, back or fund?</h2>
+    <p class="lead">Tell me what it is and I'll reply with how I'd approach it.</p>
     <p><a class="button" href={href('work-with-me/')}>Work with me</a></p>
   </section>
 </Base>
@@ -59,55 +59,73 @@ const floors = projects.reduce((n, p) => n + p.days.length, 0);
 
 <style>
   .scene { position: relative; --fall: 0; }
-  .sky { position: relative; height: 100svh; overflow: hidden; background: var(--dusk); }
+  .fall { display: none; }
+  .sky { position: relative; height: 100svh; overflow: hidden; background: linear-gradient(#03050f, #0b1233 70%, #03050f) #060b22; }
   .scene:global(.deep) .sky { background: none; }
   .hole { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.9s; }
   .hole.ready { opacity: 1; }
-  .scene:global(.no-gl) .sky { background: url('../assets/hole-wide.webp') center / cover no-repeat var(--dusk); }
+  .scene:global(.no-gl) .sky { background: url('../assets/hole-wide.webp') center / cover no-repeat var(--bg); }
   @media (max-aspect-ratio: 1/1) { .scene:global(.no-gl) .sky { background-image: url('../assets/hole-tall.webp'); } }
   @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
     /* The still picture can't open up, so it fades out over the city instead. */
     .scene:global(.no-gl) .sky { opacity: calc(1 - (var(--fall) - 0.45) * 3); transform: scale(calc(1 + var(--fall) * 1.6)); }
   }
-  .intro { position: absolute; inset: auto 0 0; padding-bottom: clamp(1.5rem, 5vh, 3.5rem); }
+  .intro { position: absolute; inset: 0 0 17svh; display: flex; flex-direction: column; justify-content: center; padding-top: 3rem; pointer-events: none; }
   .intro h1 {
-    font-size: clamp(3rem, 11.2vw, 10.5rem); line-height: 0.88; font-weight: 640; letter-spacing: -0.03em; font-stretch: 125%;
-    transform-origin: left bottom;
+    font-size: clamp(3rem, 8.4vw, 9rem); line-height: 0.92; font-weight: 800; letter-spacing: -0.045em; font-stretch: 112%;
+    transform-origin: left center; width: max-content;
   }
   .intro h1 span { display: block; }
-  .intro .lead { max-width: 34ch; margin-top: 1.4rem; }
-  .hint { margin-top: 1rem; }
-  .projects { min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; padding-block: 4.6rem 0.5rem; --city-h: calc(100svh - 12.5rem); }
-  .caption { width: 100%; }
-  .caption h2 { margin-bottom: 0.4rem; }
-  .landing { position: absolute; bottom: 0; height: 100svh; }
-  .domains { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem clamp(1.5rem, 5vw, 5rem); padding-block: clamp(4rem, 12vh, 9rem); }
-  .domains h2 { font-size: clamp(2.2rem, 1rem + 4.4vw, 5rem); font-stretch: 120%; margin-bottom: 1rem; }
-  .domains h2 a { text-decoration-thickness: 3px; text-underline-offset: 0.16em; }
-  .closing { display: grid; gap: 1rem; justify-items: start; }
+  .intro .lead { max-width: 31ch; margin-top: 1.5rem; text-shadow: 0 0 20px #050817, 0 0 8px #050817; }
+  .hint { margin-top: 1.8rem; color: #b5dcff; font-weight: 560; }
+  .hint span { display: inline-flex; align-items: center; gap: 0.7rem; }
+  .hint span::before { content: ''; width: 2px; height: 2.2rem; border-radius: 2px; background: linear-gradient(transparent 0 35%, var(--gold) 50%, transparent 65%) 0 0 / 100% 300% rgba(181, 220, 255, 0.28); animation: drop 2.4s cubic-bezier(0.5, 0, 0.5, 1) infinite; }
+  @keyframes drop { from { background-position: 0 100%; } to { background-position: 0 0; } }
+  .projects { min-height: 100svh; padding-block: 4.6rem 1rem; --city-h: calc(100svh - 5.6rem); display: grid; align-content: center; width: 100%; }
+  .projects h2 { font-size: clamp(1.9rem, 1rem + 2.9vw, 3.6rem); font-weight: 780; letter-spacing: -0.035em; }
+  .projects .soft { font-size: clamp(1.05rem, 0.8rem + 0.8vw, 1.5rem); }
+  .landing { position: absolute; top: 100svh; }
+  .domains { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; padding-block: clamp(4rem, 12vh, 9rem); }
+  .domains article {
+    position: relative; overflow: hidden; border-radius: 18px; padding: 2rem 1.8rem 2.2rem; isolation: isolate;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--c-ground) 78%, transparent), rgba(13, 19, 48, 0.85) 70%);
+    border-bottom: 10px solid var(--c-right); transition: transform 0.35s cubic-bezier(0.2, 1.2, 0.4, 1);
+  }
+  .domains article::before {
+    content: ''; position: absolute; inset: -60%; z-index: -1; opacity: 0.75;
+    background: radial-gradient(30% 30% at 60% 40%, color-mix(in srgb, var(--c-left) 60%, transparent), transparent);
+    animation: drift 17s ease-in-out infinite alternate;
+  }
+  .domains article:hover { transform: translateY(-8px); }
+  .domains h2 { font-size: clamp(2.2rem, 1rem + 3.4vw, 4.2rem); margin-bottom: 1rem; color: var(--c-tint); }
+  .domains h2 a { text-decoration: none; }
+  .domains h2 a::after { content: ''; position: absolute; inset: 0; }
+  .closing { display: grid; gap: 1.2rem; justify-items: start; }
+  .closing h2 { font-size: clamp(2.2rem, 1rem + 4.2vw, 5rem); max-width: 16ch; }
 
   /* With scripting and motion, both views share one pinned stage and scrolling drives the fall. */
   @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-    .scene { height: 440svh; }
-    .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
-    .projects { position: absolute; inset: 0; z-index: 0; }
-    .sky { position: absolute; inset: 0; z-index: 1; }
+    .fall { display: block; height: 340svh; }
+    .landing { top: 340svh; }
+    .stage { position: sticky; top: 0; min-height: 100svh; }
+    .sky { position: absolute; inset: 0 0 auto; z-index: 3; }
     .scene:global(.inside) .sky { pointer-events: none; }
     .scene:global(.falling) .intro { visibility: hidden; }
     /* Tides: the name is drawn thinner and taller as it nears the horizon. */
-    .intro h1 { font-stretch: calc(125% - 170% * var(--fall)); transform: scaleY(calc(1 + var(--fall) * 2.4)); }
+    .intro h1 { transform: translateX(calc(var(--fall) * 38vw)) scale(calc(1 - var(--fall) * 1.9), calc(1 + var(--fall) * 1.5)); }
     .intro { opacity: calc(1 - (var(--fall) - 0.12) * 7); }
     .intro .lead, .hint { opacity: calc(1 - var(--fall) * 12); }
   }
-  @media (max-width: 52rem) {
-    .domains { grid-template-columns: 1fr; gap: 3rem; }
-    .intro h1 { font-size: clamp(2.6rem, 13.6vw, 6rem); }
-    .projects { --city-h: calc(100svh - 14.5rem); }
-    .caption p { font-size: 0.9rem; line-height: 1.45; }
+  @media (max-width: 52rem) { .domains { grid-template-columns: 1fr; } }
+  @media (max-aspect-ratio: 1/1) {
+    .intro { justify-content: flex-end; inset: 0 0 15svh; padding-top: 0; }
+    .intro h1 { font-size: clamp(2.6rem, 15vw, 7rem); }
+    .hint { margin-top: 1rem; }
+    .projects { align-content: start; }
   }
   @media (max-height: 34rem) and (orientation: landscape) {
-    .intro h1 { font-size: 12vh; }
-    .projects { --city-h: calc(100svh - 8.5rem); padding-top: 3.4rem; }
-    .caption p { display: none; }
+    .intro h1 { font-size: 15vh; }
+    .hint { display: none; }
+    .projects { padding-top: 3.4rem; }
   }
 </style>
