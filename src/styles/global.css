@@ -1,39 +1,76 @@
 /*
- * True black belongs to the event horizon alone. The page is a blue-grey dusk, so the hole
- * always reads as darker than the space around it.
+ * Night over the city: deep navy, one light colour for each district, gold for what is newest.
+ * True black belongs to the event horizon alone.
  */
 :root {
   color-scheme: dark;
-  --dusk: #1b232a;
-  --dusk-rgb: 27, 35, 42;
-  --dusk-raised: #243039;
-  --line: #3a4953;
-  --ink: #e4e6e1;
-  --ink-soft: #a9b5b8;
-  --copper: #d99a62;
-  --sky: #93b9d6;
-  --sage: #8fc2a2;
-  --light: var(--copper);
+  --bg: #080c1f;
+  --bg-rgb: 8, 12, 31;
+  --raised: #111838;
+  --line: #2b3769;
+  --ink: #f2f5ff;
+  --ink-soft: #b0bce4;
+  --gold: #ffd45e;
   --gutter: clamp(1.1rem, 4vw, 4rem);
   --measure: 62ch;
+  --c-top: #8db4ff;
+  --c-left: #4b7ff0;
+  --c-right: #2f57c4;
+  --c-tint: #9cc0ff;
+  --c-ground: #24376b;
+  --blend: linear-gradient(
+    100deg,
+    #ffffff 0%,
+    #b9ccff 26%,
+    #9cc0ff 42%,
+    #c4abff 58%,
+    #ffc48a 76%,
+    #ffffff 100%
+  );
   font-family: "Mona Sans Variable", system-ui, sans-serif;
   font-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
   line-height: 1.6;
-  background: var(--dusk);
+  background: var(--bg);
   color: var(--ink);
   -webkit-text-size-adjust: 100%;
 }
-[data-domain="devops"] {
-  --light: var(--copper);
-  --light-rgb: 217, 154, 98;
+[data-domain="devops"],
+[data-district="devops"] {
+  --c-top: #ffc78a;
+  --c-left: #e28b44;
+  --c-right: #a9542a;
+  --c-tint: #ffc48a;
+  --c-ground: #43404f;
 }
-[data-domain="cloud"] {
-  --light: var(--sky);
-  --light-rgb: 147, 185, 214;
+[data-domain="cloud"],
+[data-district="cloud"] {
+  --c-top: #8db4ff;
+  --c-left: #4b7ff0;
+  --c-right: #2f57c4;
+  --c-tint: #9cc0ff;
+  --c-ground: #2b4068;
 }
-[data-domain="ai"] {
-  --light: var(--sage);
-  --light-rgb: 143, 194, 162;
+[data-domain="ai"],
+[data-district="agents"] {
+  --c-top: #8ee8d0;
+  --c-left: #4fb096;
+  --c-right: #347a6b;
+  --c-tint: #8ee8d0;
+  --c-ground: #2d4759;
+}
+[data-district="vision"] {
+  --c-top: #bfa3ff;
+  --c-left: #8f65e6;
+  --c-right: #6440ba;
+  --c-tint: #c4abff;
+  --c-ground: #383c67;
+}
+[data-district="edge"] {
+  --c-top: #f7a3b5;
+  --c-left: #dc6685;
+  --c-right: #a33c5a;
+  --c-tint: #ffabbd;
+  --c-ground: #443d5a;
 }
 
 *,
@@ -69,24 +106,24 @@ fieldset {
 h1,
 h2,
 h3 {
-  font-weight: 560;
-  line-height: 1.08;
+  font-weight: 700;
+  line-height: 1.06;
   text-wrap: balance;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.025em;
 }
 h1 {
-  font-size: clamp(2.2rem, 1.3rem + 3.8vw, 4.6rem);
+  font-size: clamp(2.5rem, 1.4rem + 4.6vw, 5.6rem);
   font-stretch: 112%;
 }
 h2 {
-  font-size: clamp(1.5rem, 1.2rem + 1.3vw, 2.3rem);
+  font-size: clamp(1.7rem, 1.2rem + 1.9vw, 2.9rem);
   font-stretch: 108%;
 }
 h3 {
-  font-size: 1.15rem;
+  font-size: 1.2rem;
   font-stretch: 105%;
   line-height: 1.3;
-  letter-spacing: 0;
+  letter-spacing: -0.005em;
 }
 p {
   text-wrap: pretty;
@@ -94,7 +131,7 @@ p {
 }
 a {
   color: inherit;
-  text-decoration-color: var(--light);
+  text-decoration-color: var(--c-left);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.25em;
 }
@@ -117,6 +154,73 @@ textarea {
   color: inherit;
 }
 
+/* Light moves through large headings like a slow reflection. */
+.shine {
+  background: var(--blend) 0 0 / 260% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: shine 16s ease-in-out infinite alternate;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+[data-domain] .shine {
+  --blend: linear-gradient(
+    100deg,
+    #ffffff 0%,
+    var(--c-tint) 30%,
+    var(--c-top) 48%,
+    #ffffff 62%,
+    var(--c-tint) 82%,
+    #ffffff 100%
+  );
+}
+@keyframes shine {
+  to {
+    background-position: 100% 0;
+  }
+}
+
+/* Two layers of colour drift behind every page. Only transforms move, so it costs no repaints. */
+.aurora {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: linear-gradient(#060918, #0b1130 55%, #101738);
+}
+.aurora i {
+  position: absolute;
+  inset: -45%;
+  will-change: transform;
+}
+.aurora i:nth-child(1) {
+  background:
+    radial-gradient(38% 34% at 30% 34%, rgba(58, 92, 214, 0.28), transparent),
+    radial-gradient(30% 30% at 72% 62%, rgba(112, 66, 206, 0.24), transparent);
+  animation: drift 46s ease-in-out infinite alternate;
+}
+.aurora i:nth-child(2) {
+  background:
+    radial-gradient(26% 28% at 66% 30%, color-mix(in srgb, var(--c-left) 22%, transparent), transparent),
+    radial-gradient(30% 26% at 30% 72%, rgba(40, 108, 190, 0.16), transparent);
+  animation: drift 61s ease-in-out infinite alternate-reverse;
+}
+.aurora::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, rgba(160, 182, 255, 0.2) 1px, transparent 1.4px) 0 0 / 46px 46px;
+}
+@keyframes drift {
+  from {
+    transform: translate3d(-9%, -6%, 0) rotate(-8deg) scale(1);
+  }
+  to {
+    transform: translate3d(10%, 8%, 0) rotate(14deg) scale(1.16);
+  }
+}
+
 .wrap {
   padding-inline: var(--gutter);
   max-width: 96rem;
@@ -125,6 +229,7 @@ textarea {
 .lead {
   font-size: clamp(1.1rem, 1rem + 0.6vw, 1.45rem);
   line-height: 1.45;
+  color: #d5deff;
 }
 .soft {
   color: var(--ink-soft);
@@ -135,7 +240,7 @@ textarea {
   top: -5rem;
   z-index: 30;
   background: var(--ink);
-  color: var(--dusk);
+  color: var(--bg);
   padding: 0.6rem 1rem;
   border-radius: 4px;
 }
@@ -155,25 +260,26 @@ textarea {
   display: inline-flex;
   align-items: center;
   min-height: 3rem;
-  padding: 0.6rem 1.4rem;
+  padding: 0.6rem 1.5rem;
   border: 0;
-  border-radius: 6px;
-  background: var(--ink);
-  color: var(--dusk);
-  font-weight: 600;
+  border-radius: 10px;
+  background: linear-gradient(100deg, #fff, #c9d8ff 40%, #ffd9b0 75%, #fff) 0 0 / 240% 100%;
+  color: #0a1030;
+  font-weight: 680;
   text-decoration: none;
   cursor: pointer;
+  transition: background-position 0.7s;
 }
 .button:hover {
-  background: #fff;
+  background-position: 100% 0;
 }
 .button.quiet {
-  background: none;
+  background: rgba(17, 24, 56, 0.7);
   color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--line);
+  box-shadow: inset 0 0 0 1px #56669f;
 }
 .button.quiet:hover {
-  box-shadow: inset 0 0 0 1px var(--ink-soft);
+  box-shadow: inset 0 0 0 1px var(--ink);
 }
 
 @view-transition {
@@ -191,6 +297,6 @@ textarea {
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
+    animation: none !important;
   }
 }
