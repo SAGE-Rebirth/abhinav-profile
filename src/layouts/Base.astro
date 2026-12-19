@@ -73,6 +73,15 @@ const here = Astro.url.pathname;
         <li><a href="https://www.credly.com/users/abhinav-pavithran">Credly</a></li>
       </ul>
     </footer>
+    <script>
+      if ('serviceWorker' in navigator && import.meta.env.PROD) {
+        addEventListener('load', () => {
+          navigator.serviceWorker.register(`${import.meta.env.BASE_URL.replace(/\/?$/, '/')}sw.js`).catch((error) => {
+            console.warn('Offline copy is unavailable:', error);
+          });
+        });
+      }
+    </script>
   </body>
 </html>
 

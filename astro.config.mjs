@@ -1,5 +1,6 @@
 import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
+import serviceWorker from './integrations/service-worker.ts';
 
 const base = process.env.SITE_BASE || '/abhinav-profile/';
 
@@ -7,7 +8,7 @@ export default defineConfig({
   site: 'https://sage-rebirth.github.io',
   base,
   trailingSlash: 'always',
-  integrations: [sitemap()],
+  integrations: [sitemap(), serviceWorker()],
   build: { inlineStylesheets: 'never' },
   vite: { build: { assetsInlineLimit: 0 } },
   // GitHub Pages can't send headers, so the policy ships in each page.
