@@ -2,5 +2,6 @@
   "repo": "cv-live",
   "title": "Gesture camera",
   "domains": ["ai", "cloud"],
+  "district": "vision",
   "tools": ["MediaPipe", "OpenCV", "Amazon S3", "Raspberry Pi", "FastAPI"]
 }

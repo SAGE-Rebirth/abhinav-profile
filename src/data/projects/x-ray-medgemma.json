@@ -2,5 +2,6 @@
   "repo": "x-ray-medgemma",
   "title": "MedGemma X-ray viewer",
   "domains": ["ai"],
+  "district": "vision",
   "tools": ["Flask", "React", "Gemini", "Ollama"]
 }

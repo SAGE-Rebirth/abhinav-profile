@@ -2,5 +2,6 @@
   "repo": "drone-disease-detection",
   "title": "Crop disease drones",
   "domains": ["ai"],
+  "district": "edge",
   "tools": ["YOLO", "FastAPI", "ArduPilot"]
 }

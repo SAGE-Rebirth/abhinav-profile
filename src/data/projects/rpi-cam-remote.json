@@ -2,5 +2,6 @@
   "repo": "rpi-cam-remote",
   "title": "Remote Pi camera",
   "domains": ["devops"],
+  "district": "edge",
   "tools": ["Raspberry Pi", "Tailscale", "WebRTC", "systemd"]
 }

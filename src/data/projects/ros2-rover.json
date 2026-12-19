@@ -2,5 +2,6 @@
   "repo": "ros2-rover",
   "title": "ROS 2 rover stack",
   "domains": ["devops", "ai"],
+  "district": "edge",
   "tools": ["Docker", "ROS 2", "Prometheus", "Grafana", "PyTorch", "YOLO", "JupyterLab"]
 }

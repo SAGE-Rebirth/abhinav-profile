@@ -2,5 +2,6 @@
   "repo": "ocr-booklet-evaluation",
   "title": "OMR Studio",
   "domains": ["ai"],
+  "district": "vision",
   "tools": ["OpenCV", "FastAPI", "React", "Tesseract"]
 }
