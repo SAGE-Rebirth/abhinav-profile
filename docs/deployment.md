@@ -14,7 +14,7 @@ GitHub Pages gives a repository one site, so both environments live in it.
 | File           | Runs on                           | Does                                                             |
 | -------------- | --------------------------------- | ---------------------------------------------------------------- |
 | `ci.yml`       | pull requests, `feat/*` pushes    | All checks. After a `feat/*` push it also refreshes the dev site |
-| `deploy.yml`   | `main` pushes, daily at 08:00 IST | All checks, refreshes commit data, builds both sites, deploys. After a feature reaches dev: integration tests, then promotion |
+| `deploy.yml`   | `main` pushes, daily at 08:00 IST | All checks, refreshes commit data, builds both sites, deploys    |
 | `discover.yml` | daily at 07:30 IST                | Opens approval issues for new repositories                       |
 | `approve.yml`  | owner adds `approved` or `held`   | Tests, commits the decision, publishes                           |
 
