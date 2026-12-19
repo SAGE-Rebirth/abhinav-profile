@@ -103,6 +103,8 @@ export function mountBlackHole(scene: HTMLElement) {
     // Once inside, the city takes over clicks and the keyboard.
     scene.classList.toggle('inside', progress > 0.84);
     scene.classList.toggle('falling', progress > 0.3);
+    // Until the fall is well under way, nothing of the city may show through.
+    scene.classList.toggle('deep', progress > 0.6);
     // While the stage is pinned nothing scrolls under the header, so it needs no backing.
     document.documentElement.classList.toggle(
       'pinned',

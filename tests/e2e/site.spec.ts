@@ -40,6 +40,8 @@ test('scrolling falls through the hole into the city, and a building opens its p
   await page.goto('');
   const intro = page.locator('.intro');
   await expect(intro).toBeVisible();
+  // The city must not show through while the hole is still loading.
+  await expect(page.locator('.sky')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   await fall(page, 1);
   await expect(page.locator('[data-scene]')).toHaveClass(/inside/);
   await expect(intro).toBeHidden();

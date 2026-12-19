@@ -45,11 +45,29 @@ const HINTS: Record<Domain, string[]> = {
   ],
 };
 
+const ACRONYMS = new Set([
+  'ai',
+  'api',
+  'aws',
+  'gcp',
+  'ci',
+  'cd',
+  'iac',
+  'iot',
+  'llm',
+  'ml',
+  'nlp',
+  'ocr',
+  'rag',
+  'vr',
+  'ar',
+]);
+
 const words = (slug: string) =>
   slug
     .split(/[-_]+/)
     .filter(Boolean)
-    .map((w) => w[0]?.toUpperCase() + w.slice(1));
+    .map((w) => (ACRONYMS.has(w.toLowerCase()) ? w.toUpperCase() : w[0]?.toUpperCase() + w.slice(1)));
 
 /** A first guess at a project's entry, for the owner to accept or edit. */
 export function suggest(repo: string, topics: string[]): ProjectFile {

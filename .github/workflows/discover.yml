@@ -37,7 +37,9 @@ jobs:
             gh label create "$field" --color d99a62 --description "Add before approving to choose the field" --force
           done
           gh issue list --label project-approval --state all --limit 1000 --json title --jq '.[].title' > asked.txt
-          make discover > found.jsonl
+          make discover > output.txt
+          # Docker prints its build log to the same stream, so keep only the JSON lines.
+          grep '^{' output.txt > found.jsonl || true
           jq -c . found.jsonl | while read -r line; do
             title="Approve project: $(jq -r .repo <<< "$line")"
             if grep -Fxq "$title" asked.txt; then continue; fi

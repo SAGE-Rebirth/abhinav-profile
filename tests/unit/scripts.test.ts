@@ -17,8 +17,8 @@ describe('countByDay', () => {
 
 describe('suggest', () => {
   it('guesses fields from topics, strongest first', () => {
-    const s = suggest('my-new_app', ['docker', 'ci-cd', 'aws', 'python']);
-    expect(s).toMatchObject({ repo: 'my-new_app', title: 'My New App', domains: ['devops', 'cloud'] });
+    const s = suggest('my-ai_app', ['docker', 'ci-cd', 'aws', 'python']);
+    expect(s).toMatchObject({ repo: 'my-ai_app', title: 'My AI App', domains: ['devops', 'cloud'] });
   });
   it('still gives a field when there are no topics', () => {
     expect(suggest('x', []).domains).toEqual(['devops']);
