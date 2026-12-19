@@ -33,6 +33,7 @@ services:
     ipc: host
     environment:
       SITE_BASE: ${SITE_BASE:-/abhinav-profile/}
+      SITE_URL: ${SITE_URL:-}
       CI: ${CI:-}
     volumes:
       - .:/app

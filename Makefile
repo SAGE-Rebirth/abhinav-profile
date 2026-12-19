@@ -7,7 +7,7 @@ BAKE := docker run --rm -v "$(CURDIR)":/site -w /site abhinav-profile-bake
 # Only the GitHub commands get a token, and only for as long as they run.
 WITH_TOKEN = GITHUB_TOKEN="$${GITHUB_TOKEN:-$$(gh auth token)}"
 
-.PHONY: help setup dev dev-build prod preview lint format check test e2e lighthouse verify sync discover approve hold bake stills feature down
+.PHONY: help setup dev dev-build prod preview lint format check test e2e integration lighthouse verify sync discover approve hold bake stills feature down
 
 help: ## Show this list
 	@awk -F ':.*## ' '/^[a-z0-9-]+:.*## / {printf "  \033[1m%-12s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -41,6 +41,9 @@ test: ## Unit tests
 
 e2e: prod ## Browser, phone and accessibility tests on the live build
 	$(E2E)
+
+integration: ## Browser tests against the deployed dev site
+	SITE_URL=https://sage-rebirth.github.io/abhinav-profile/dev/ $(E2E)
 
 lighthouse: prod ## Speed and quality budgets on the live build
 	$(E2E) node scripts/lighthouse.ts

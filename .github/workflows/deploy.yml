@@ -3,6 +3,8 @@ name: Deploy
 # One Pages site holds both environments:
 #   /abhinav-profile/      main
 #   /abhinav-profile/dev/  the most recently updated feat/* branch
+# When a feature reaches dev, `integration` tests the deployed dev site and
+# `promote` then moves main to the exact commit that was tested.
 on:
   push:
     branches: [main]
@@ -28,6 +30,11 @@ jobs:
     needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      checks: read
+    outputs:
+      candidate: ${{ steps.candidate.outputs.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -51,6 +58,7 @@ jobs:
         env:
           PUBLIC_CONTACT_EMAIL: ${{ vars.PUBLIC_CONTACT_EMAIL }}
       - name: Build the dev site
+        id: dev
         continue-on-error: true # a broken branch must never hold up the live site
         run: |
           branch=$(git for-each-ref --sort=-committerdate --count=1 --format='%(refname:short)' 'refs/remotes/origin/feat/*')
@@ -60,8 +68,19 @@ jobs:
           make -C "$RUNNER_TEMP/dev" dev-build
           mkdir -p "$RUNNER_TEMP/site" && cp -R dist/. "$RUNNER_TEMP/site/"
           cp -R "$RUNNER_TEMP/dev/dist" "$RUNNER_TEMP/site/dev"
+          sha=$(git rev-parse "$branch")
+          echo "$sha" > "$RUNNER_TEMP/site/dev/version.txt"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "SITE=$RUNNER_TEMP/site" >> "$GITHUB_ENV"
           echo "Dev site built from $branch" >> "$GITHUB_STEP_SUMMARY"
+      - name: Decide whether dev can be promoted
+        id: candidate
+        # Pushes to main and the daily refresh never promote anything.
+        if: github.event_name == 'workflow_dispatch' && steps.dev.outputs.sha != ''
+        run: bash scripts/candidate.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.dev.outputs.sha }}
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
@@ -80,3 +99,52 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  integration:
+    name: Integration tests on dev
+    needs: [build, deploy]
+    if: needs.build.outputs.candidate != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SHA: ${{ needs.build.outputs.candidate }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.build.outputs.candidate }}
+          persist-credentials: false
+      - name: Let the container write to the checkout
+        run: chmod -R a+rwX .
+      - name: Wait until dev serves this commit
+        run: |
+          for _ in $(seq 1 30); do
+            if [ "$(curl -fsS "https://sage-rebirth.github.io/abhinav-profile/dev/version.txt?$SHA-$RANDOM")" = "$SHA" ]; then exit 0; fi
+            sleep 10
+          done
+          echo "::error::dev still does not serve $SHA after 5 minutes"
+          exit 1
+      - run: make integration
+
+  promote:
+    name: Promote dev to prod
+    needs: [build, integration]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: write
+    env:
+      SHA: ${{ needs.build.outputs.candidate }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.build.outputs.candidate }}
+          fetch-depth: 0
+      - name: Move main to the tested commit
+        # Not forced: if main has moved since the tests, GitHub refuses the push.
+        run: git push origin "$SHA:refs/heads/main"
+      - name: Deploy prod
+        # A push made with this token does not start workflows by itself.
+        run: gh workflow run deploy.yml --ref main --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}

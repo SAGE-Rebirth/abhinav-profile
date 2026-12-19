@@ -4,10 +4,11 @@
 2. Build it with `make dev`.
 3. Run `make verify`. It runs the same checks as CI.
 4. Push. CI tests the branch and publishes it to the dev site.
-5. Open a pull request into `main`. Merging publishes it to prod.
+5. Integration tests run on the dev site. If they pass, the branch is promoted to `main` and prod. See [From dev to prod](docs/deployment.md#from-dev-to-prod).
 
 ## Conventions
 
+- One change per commit, so any of them can be reverted on its own.
 - Commit messages start with a type: `feat:`, `fix:`, `content:`, `docs:`, `chore:`, `ci:`.
 - New logic gets a unit test. New behaviour a visitor can see gets a browser test.
 - Versions are pinned. Say why in the pull request when adding a dependency.
