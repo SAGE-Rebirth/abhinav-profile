@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.0, 2026-12-19
+
+- New black hole: a disc of fine glowing rings with light racing along them, over a moving horizon.
+- New city: isometric buildings on five coloured districts, with traffic, flickering windows and light between linked projects.
+- New neural network: living cells joined by hundreds of fibres that carry pulses to the centre.
+- New colours: deep navy with slowly moving gradients, and one colour for each district.
+- Project towers, project list and "Work with me" redrawn to match.
+
 ## 1.0.0, 2026-12-19
 
 - Landing page with a live black hole that scrolling falls through.

@@ -19,12 +19,13 @@ make approve REPO=my-project DOMAINS=devops,cloud TITLE="My project"
 
 ## Edit a project
 
-Each file in `src/data/projects/` has four fields:
+Each file in `src/data/projects/` has four fields, and a fifth you can add:
 
 - `repo`: the exact GitHub name
 - `title`: shown on the building
-- `domains`: the first decides the building's style, and all of them decide which pages list it
+- `domains`: the first decides the building's street, and all of them decide which pages list it
 - `tools`: up to 8. Spell them the same way across projects, because shared names create the links
+- `district` (optional): `devops`, `cloud`, `agents`, `vision` or `edge`, to choose another street
 
 The description comes from GitHub. Change it there and it updates with the next daily build.
 

@@ -2,14 +2,15 @@
 
 ## Budgets
 
-`make lighthouse` audits five pages as a mid-range phone and fails below performance 90, accessibility 100, best practices 95 or SEO 95. The audit browser has no GPU, so it measures the still black hole and not the live one.
+`make lighthouse` audits five pages as a mid-range phone and fails below performance 90, accessibility 100, best practices 95 or SEO 95. The audit browser has no GPU, so it measures the still black hole and network, not the live ones.
 
 ## Keeping animation light
 
 - Drawing stops when an element is off screen or the tab is hidden.
-- The black hole draws 30 frames a second at rest and up to 60 while scrolling.
-- It has a pixel budget: 1.1 million on desktop, 420,000 on touch devices. If frames stay slow, the budget drops until they don't.
-- The city's buildings are painted once into an off-screen canvas and reused.
+- The black hole draws up to 60 frames a second. Phones get 30 at rest and 60 while scrolling.
+- It has a pixel budget: 2.2 million on desktop, 620,000 on touch devices. If frames stay slow, the budget drops until they don't.
+- The city's buildings are still drawings. Only traffic, windows and light are redrawn.
+- The moving page background changes transforms only, so nothing is repainted.
 - Visitors who ask for reduced motion get still pictures and no pinned scrolling.
 
 ## Caching on GitHub Pages
