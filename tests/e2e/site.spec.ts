@@ -14,9 +14,30 @@ const PAGES = [
 
 const fall = (page: Page, to: number) =>
   page.evaluate((f) => {
-    const scene = document.querySelector<HTMLElement>('[data-scene]');
-    if (scene) scrollTo({ top: (scene.offsetHeight - innerHeight) * f, behavior: 'instant' });
+    const room = document.querySelector<HTMLElement>('[data-scene] .fall')?.offsetHeight ?? 0;
+    scrollTo({ top: room * f, behavior: 'instant' });
   }, to);
+
+/** A building on the map that this screen size shows. */
+const building = (page: Page, title: string) =>
+  page.locator('.view:visible .node', { hasText: title }).locator('.hit');
+
+/** Lets software rendering stand in for a GPU, so the shaders run on test machines. */
+const allowSoftwareGl = (page: Page) =>
+  page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      type: string,
+      options?: object,
+    ) {
+      return original.call(this, type, {
+        ...options,
+        failIfMajorPerformanceCaveat: false,
+        preserveDrawingBuffer: true,
+      });
+    } as typeof original;
+  });
 
 for (const path of PAGES) {
   test(`${path || 'home'}: no errors, no sideways scroll, accessible`, async ({ page }) => {
@@ -45,8 +66,7 @@ test('scrolling falls through the hole into the city, and a building opens its p
   await fall(page, 1);
   await expect(page.locator('[data-scene]')).toHaveClass(/inside/);
   await expect(intro).toBeHidden();
-  const building = page.getByRole('link', { name: /^OpenML/ }).first();
-  await building.click();
+  await building(page, 'OpenML').click();
   await expect(page.getByRole('heading', { level: 1, name: 'OpenML' })).toBeVisible();
 });
 
@@ -54,15 +74,20 @@ test('every building can be clicked, none is buried under another', async ({ pag
   await page.goto('projects/');
   const blocked = await page.evaluate(() => {
     const out: string[] = [];
-    for (const node of document.querySelectorAll<HTMLElement>('.node')) {
-      node.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
-      const r = node.getBoundingClientRect();
+    let seen = 0;
+    for (const node of document.querySelectorAll<SVGElement>('.node')) {
+      const shape = node.querySelector('.hit');
+      if (!shape?.getClientRects().length) continue;
+      seen++;
+      shape.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+      const r = shape.getBoundingClientRect();
       const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
       if (!node.contains(hit)) out.push(node.textContent ?? '');
     }
-    return out;
+    return { out, seen };
   });
-  expect(blocked).toEqual([]);
+  expect(blocked.out).toEqual([]);
+  expect(blocked.seen).toBeGreaterThan(20);
 });
 
 test('picking a floor opens the tower there and links to that day', async ({ page }) => {
@@ -100,11 +125,10 @@ test('with reduced motion the city follows the hole without a pinned scroll', as
   const ratio = await page
     .locator('[data-scene]')
     .evaluate((el) => (el as HTMLElement).offsetHeight / innerHeight);
-  expect(ratio).toBeLessThan(3.2);
-  await page
-    .getByRole('link', { name: /^EstateFlow/ })
-    .first()
-    .click();
+  // Nothing is added for the fall: just the hole, then the city at its own height.
+  expect(ratio).toBeLessThan(5);
+  await expect(page.locator('.fall')).toBeHidden();
+  await building(page, 'EstateFlow').click();
   await expect(page.getByRole('heading', { level: 1, name: 'EstateFlow' })).toBeVisible();
   await context.close();
 });
@@ -116,7 +140,7 @@ test('every internal link leads somewhere', async ({ page, request, baseURL }, i
     await page.goto(path);
     for (const href of await page
       .locator('a[href]')
-      .evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href))) {
+      .evaluateAll((as) => as.map((a) => new URL(a.getAttribute('href') ?? '', location.href).href))) {
       if (baseURL && href.startsWith(baseURL)) seen.add(href.split('#')[0] ?? href);
     }
   }
@@ -142,20 +166,7 @@ test('a visited page opens offline', async ({ page, context }, info) => {
 
 test('the black hole shader compiles and draws a dark centre', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'needs the software GL flag of Chromium');
-  await page.addInitScript(() => {
-    const original = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = function (
-      this: HTMLCanvasElement,
-      type: string,
-      options?: object,
-    ) {
-      return original.call(this, type, {
-        ...options,
-        failIfMajorPerformanceCaveat: false,
-        preserveDrawingBuffer: true,
-      });
-    } as typeof original;
-  });
+  await allowSoftwareGl(page);
   await page.goto('');
   await page.waitForSelector('canvas.hole.ready');
   const [darkest, brightest] = await page.locator('canvas.hole').evaluate((el) => {
@@ -173,4 +184,21 @@ test('the black hole shader compiles and draws a dark centre', async ({ page }, 
   });
   expect(darkest).toBeLessThan(3);
   expect(brightest).toBeGreaterThan(200);
+});
+
+test('the neural network shaders compile and light up the centre', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'needs the software GL flag of Chromium');
+  await allowSoftwareGl(page);
+  await page.goto('ai/');
+  await page.locator('[data-neural]').scrollIntoViewIfNeeded();
+  await expect(page.locator('[data-neural]')).toHaveClass(/live/);
+  const centre = await page.locator('[data-neural] canvas').evaluate((el) => {
+    const canvas = el as HTMLCanvasElement;
+    const gl = canvas.getContext('webgl2');
+    const px = new Uint8Array(4);
+    gl?.readPixels(canvas.width / 2, canvas.height / 2, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    return [...px];
+  });
+  expect(centre[0]).toBeGreaterThan(60);
+  expect(centre[3]).toBeGreaterThan(200);
 });

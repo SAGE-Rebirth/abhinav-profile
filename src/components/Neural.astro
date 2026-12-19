@@ -1,22 +1,49 @@
 ---
+import type { District } from '../lib/districts.ts';
+import { buildNetwork, noise } from '../lib/network.ts';
+
 interface Leaf {
   label: string;
   href?: string;
+  district?: District;
 }
 interface Props {
   left: Leaf[];
   right: Leaf[];
   centre: string;
+  tint: District;
 }
-const { left, right, centre } = Astro.props;
+const { left, right, centre, tint } = Astro.props;
+const { cells, links } = buildNetwork(left.length, right.length);
+const leaves = cells.filter((c) => c.kind === 'leaf');
+const X = (x: number) => Math.round((x + 1) * 5000) / 10;
+const Y = (y: number) => Math.round((y + 1) * 2500) / 10;
+const spot = (i: number) => `left:${((leaves[i]?.x ?? 0) + 1) * 50}%;top:${((leaves[i]?.y ?? 0) + 1) * 50}%`;
+// A still drawing of the same network, for browsers without a GPU and before the live one starts.
+const strands = links
+  .flatMap((l, e) =>
+    Array.from({ length: 4 }, (_, k) => {
+      const a = cells[l.from];
+      const b = cells[l.to];
+      if (!a || !b) return '';
+      const off = (noise(e * 7 + k) - 0.5) * 60;
+      const mid = (X(a.x) + X(b.x)) / 2;
+      return `M${X(a.x)} ${Y(a.y)}C${mid} ${Math.round(Y(a.y) + off)} ${mid} ${Math.round(Y(b.y) + off)} ${X(b.x)} ${Y(b.y)}`;
+    }),
+  )
+  .join('');
 ---
 
-<div class="neural" data-neural>
+<div class="neural" data-neural data-tint={tint}>
+  <svg viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true"><path d={strands}></path></svg>
+  <span class="still" aria-hidden="true">
+    {cells.map((c) => <i class={c.kind} style={`left:${(c.x + 1) * 50}%;top:${(c.y + 1) * 50}%`}></i>)}
+  </span>
   <canvas aria-hidden="true"></canvas>
   <p class="centre" aria-hidden="true">{centre}</p>
-  {left.map((l) => <span class="leaf left" data-cell="left" aria-hidden="true"><span>{l.label}</span></span>)}
-  {right.map((l) => (
-    <a class="leaf right" data-cell="right" href={l.href}><span>{l.label}</span></a>
+  {left.map((l, i) => <span class="leaf left" data-cell="left" data-district={l.district} style={spot(i)} aria-hidden="true"><span>{l.label}</span></span>)}
+  {right.map((l, i) => (
+    <a class="leaf right" data-cell="right" data-district={l.district} href={l.href} style={spot(left.length + i)}><span>{l.label}</span></a>
   ))}
 </div>
 
@@ -26,17 +53,24 @@ const { left, right, centre } = Astro.props;
 </script>
 
 <style>
-  .neural { position: relative; height: clamp(20rem, 46vw, 36rem); overflow-x: clip; touch-action: pan-y; }
-  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .leaf { position: absolute; left: 0; top: 0; width: 0; height: 0; font-size: 0.95rem; line-height: 1.2; }
-  .leaf > span { position: absolute; top: 0; transform: translateY(-50%); width: max-content; max-width: min(9.5rem, 12vw); padding-block: 0.6rem; }
-  .left > span { right: 1.4rem; text-align: right; }
-  .right > span { left: 1.4rem; }
-  .centre { position: absolute; left: 50%; top: calc(50% + 2.6rem); transform: translateX(-50%); font-weight: 600; font-size: 1.1rem; }
+  .neural { position: relative; height: clamp(24rem, 48vw, 44rem); overflow-x: clip; touch-action: pan-y; }
+  canvas, svg, .still { position: absolute; inset: 0; width: 100%; height: 100%; }
+  svg path { fill: none; stroke: var(--c-left); stroke-width: 1; opacity: 0.35; vector-effect: non-scaling-stroke; }
+  .still i { position: absolute; width: 1.1rem; height: 1.1rem; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, var(--c-tint) 30%, var(--c-right)); box-shadow: 0 0 1.6rem var(--c-left); }
+  .still .core { width: 3.4rem; height: 3.4rem; background: radial-gradient(circle at 35% 30%, #fff, #ffe3a3 30%, #a9542a); box-shadow: 0 0 3rem #ff9a3d; }
+  .leaf { position: absolute; width: 0; height: 0; font-size: 1.02rem; font-weight: 620; line-height: 1.2; text-decoration: none; }
+  .leaf > span { position: absolute; top: 0; transform: translateY(-50%); width: max-content; max-width: min(12rem, 11.5vw); padding-block: 0.6rem; text-shadow: 0 0 12px var(--bg), 0 0 4px var(--bg); }
+  .left > span { right: 2.6rem; text-align: right; color: #dbe4ff; }
+  .right > span { left: 2.6rem; color: var(--c-tint); }
+  .right:hover > span { text-decoration: underline; text-underline-offset: 0.25em; }
+  .centre { position: absolute; left: 50%; top: calc(50% + clamp(5rem, 9vw, 9rem)); transform: translateX(-50%); font-weight: 760; font-size: 1.3rem; letter-spacing: -0.01em; text-shadow: 0 0 14px var(--bg), 0 0 4px var(--bg); }
   @media (max-width: 52rem) {
-    .leaf > span { font-size: 0.75rem; max-width: 4.6rem; top: 0.75rem; transform: none; padding: 0; }
-    .left > span { right: auto; left: -2.6rem; text-align: left; }
-    .right > span { left: auto; right: -2.6rem; text-align: right; }
-    .neural { height: 30rem; margin-inline: calc(var(--gutter) * -0.5); }
+    .neural { height: 36rem; }
+    .leaf > span { font-size: 0.8rem; max-width: 5.4rem; top: 1.1rem; transform: none; padding: 0; }
+    .left > span { right: auto; left: -3rem; text-align: left; }
+    .right > span { left: auto; right: -3rem; text-align: right; }
   }
+</style>
+<style is:global>
+  .neural.live svg, .neural.live .still { display: none; }
 </style>

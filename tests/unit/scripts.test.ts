@@ -47,12 +47,16 @@ describe('brief', () => {
 
 describe('neural network', () => {
   it('leads from every cell to the centre, from both sides', () => {
-    const cells = buildNetwork(6, 6);
-    expect(cells).toHaveLength(1 + 2 * (2 + 3 + 6));
+    const { cells, links } = buildNetwork(6, 5);
+    expect(cells.filter((c) => c.kind === 'leaf' && c.x < 0)).toHaveLength(6);
+    expect(cells.filter((c) => c.kind === 'leaf' && c.x > 0)).toHaveLength(5);
     cells.forEach((_, i) => {
       let at = i;
-      for (let step = 0; step < 4 && at !== 0; step++) at = cells[at]?.to[0] ?? 0;
+      for (let step = 0; step < 4 && at !== 0; step++) at = links.find((l) => l.from === at)?.to ?? -1;
       expect(at).toBe(0);
     });
+  });
+  it('fits the space the shader reserves for cells', () => {
+    expect(buildNetwork(6, 6).cells.length).toBeLessThanOrEqual(48);
   });
 });

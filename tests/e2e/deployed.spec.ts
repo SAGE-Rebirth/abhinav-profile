@@ -9,7 +9,9 @@ test('dev stays out of search and never links into prod', async ({ page, baseURL
   const own = await page
     .locator('a[href]')
     .evaluateAll((as) =>
-      as.map((a) => (a as HTMLAnchorElement).href).filter((href) => href.startsWith(location.origin)),
+      as
+        .map((a) => new URL(a.getAttribute('href') ?? '', location.href).href)
+        .filter((href) => href.startsWith(location.origin)),
     );
   expect(own.length).toBeGreaterThan(0);
   expect(own.filter((href) => !href.startsWith(baseURL ?? ''))).toEqual([]);
