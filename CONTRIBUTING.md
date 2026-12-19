@@ -1,0 +1,16 @@
+# Working on this project
+
+1. `make feature NAME=short-name` starts a `feat/short-name` branch from `main`.
+2. Build it with `make dev`.
+3. Run `make verify`. It runs the same checks as CI.
+4. Push. CI tests the branch and publishes it to the dev site.
+5. Open a pull request into `main`. Merging publishes it to prod.
+
+## Conventions
+
+- Commit messages start with a type: `feat:`, `fix:`, `content:`, `docs:`, `chore:`, `ci:`.
+- New logic gets a unit test. New behaviour a visitor can see gets a browser test.
+- Versions are pinned. Say why in the pull request when adding a dependency.
+- True black (`#000`) is reserved for the black hole. Everything else uses the colours in `src/styles/global.css`.
+- Claims on the site must be checkable: from GitHub, Credly or another public source.
+- Record changes a visitor would notice in `CHANGELOG.md`.
