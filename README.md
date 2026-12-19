@@ -1,5 +1,7 @@
 # Abhinav's portfolio
 
+[![Deploy](https://github.com/SAGE-Rebirth/abhinav-profile/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/SAGE-Rebirth/abhinav-profile/actions/workflows/deploy.yml)
+
 Live: **https://sage-rebirth.github.io/abhinav-profile/**
 
 Visitors land in front of a black hole, fall through it as they scroll, and arrive in a city. Every building is a project, and every floor is a day I committed to it.
