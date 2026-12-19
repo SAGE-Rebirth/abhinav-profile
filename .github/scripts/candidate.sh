@@ -14,16 +14,10 @@ if ! git merge-base --is-ancestor "$main" "$SHA"; then
   echo "::warning::Not promoted: main has commits this branch lacks. Rebase the branch on main and push again."
   exit 0
 fi
-
-# Both CI jobs must have passed on this exact commit. The names match ci.yml.
-checks=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/check-runs?per_page=100" \
-  --jq '.check_runs[] | select(.app.slug == "github-actions") | "\(.conclusion) \(.name)"')
-for name in "Lint, types, unit tests" "Browsers, phones, accessibility, speed"; do
-  if ! grep -Fxq "success $name" <<< "$checks"; then
-    echo "::warning::Not promoted: \"$name\" has not passed on $SHA."
-    exit 0
-  fi
-done
+if [ "$(bash "$(dirname "$0")/passed.sh" "$SHA")" != true ]; then
+  echo "::warning::Not promoted: the checks have not passed on $SHA."
+  exit 0
+fi
 
 echo "sha=$SHA" >> "$GITHUB_OUTPUT"
 echo "$SHA can be promoted once the integration tests pass."
