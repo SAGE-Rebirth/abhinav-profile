@@ -1,9 +1,10 @@
 ---
-import type { ImageMetadata } from 'astro';
 import Base from '../../layouts/Base.astro';
-import { brightness, floorPieces, formatDay, plural } from '../../lib/building.ts';
+import { brightness, formatDay, plural } from '../../lib/building.ts';
 import { DOMAINS } from '../../lib/domains.ts';
+import { box } from '../../lib/iso.ts';
 import { getProjects, OWNER, type Project } from '../../lib/projects.ts';
+import { storey, TOWER } from '../../lib/tower.ts';
 import { href } from '../../lib/url.ts';
 
 export async function getStaticPaths() {
@@ -26,32 +27,29 @@ interface Props {
 }
 const { project: p, related } = Astro.props;
 
-const kit = import.meta.glob<ImageMetadata>('../../assets/kit/*.webp', { eager: true, import: 'default' });
-const art = (name: string) => {
-  const image = kit[`../../assets/kit/${name}.webp`];
-  if (!image) throw new Error(`Missing sprite ${name}. Run: make bake`);
-  return image.src;
-};
-const pieces = floorPieces(p.style, p.days);
 const floors = p.days.map(([date, commits], i) => {
   const next = new Date(Date.parse(`${date}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
   return {
     i,
     date: formatDay(date),
     commits,
-    level: brightness(commits),
-    src: art(pieces[i] as string),
+    art: storey(brightness(commits), i * 7 + Number(date.slice(8))),
     href: `${p.url}/commits?author=${OWNER}&since=${date}T00:00:00Z&until=${next}T00:00:00Z`,
   };
 });
+const S = TOWER.size;
+const ground = box(-S * 0.68, -S * 0.68, S * 0.68, S * 0.68, -14, 0);
+const roof = box(-S / 2, -S / 2, S / 2, S / 2, 0, 5);
+const plant = box(-22, -17, 22, 17, 5, 20);
+const VIEW = '-180 -130 360 240';
 const first = formatDay(p.days[0]?.[0] ?? '');
 const last = formatDay(p.days.at(-1)?.[0] ?? '');
 ---
 
 <Base title={`${p.title}: Abhinav Pavithran`} description={p.description || p.title} domain={p.style}>
-  <div class="wrap page">
+  <div class="wrap page" data-district={p.district}>
     <div class="about">
-      <h1>{p.title}</h1>
+      <h1 class="shine">{p.title}</h1>
       <p class="lead">{p.description}</p>
       <dl>
         <div><dt>Built with</dt><dd>{p.tools.join(', ')}</dd></div>
@@ -84,7 +82,12 @@ const last = formatDay(p.days.at(-1)?.[0] ?? '');
         <a class="day-link" href={`${p.url}/commits?author=${OWNER}`}>See every commit on GitHub</a>
       </div>
       <div class="shaft">
-        <img class="piece plinth" src={art(`${p.style}-plinth`)} width="800" height="720" alt="" />
+        <svg class="piece plinth" viewBox={VIEW} aria-hidden="true">
+          <path class="slab-l" d={ground.left} /><path class="slab-r" d={ground.right} /><path class="slab-t" d={ground.top} />
+          <path class="lane" d="M-124 3L-6 62M6 62L124 3" />
+          <path d="M-112 3L0 59L118 0L6 -56Z" fill="#02040f" opacity="0.35" />
+          <g class="green"><path d="M-119 1v-16" /><ellipse cx="-119" cy="-23" rx="8.5" ry="12" /><g class="far"><path d="M119 1v-16" /><ellipse cx="119" cy="-23" rx="8.5" ry="12" /></g></g>
+        </svg>
         <ol reversed>
           {floors.toReversed().map((f) => (
             <li data-floor={f.i} data-label={`${f.date}: ${plural(f.commits, 'commit')}`} data-href={f.href} style={`--i:${f.i}`}>
@@ -92,11 +95,23 @@ const last = formatDay(p.days.at(-1)?.[0] ?? '');
                 <span class="date">{f.date}</span>
                 <span class="count soft">{plural(f.commits, 'commit')}</span>
               </button>
-              <img class="piece" src={f.src} width="800" height="720" alt="" />
+              <svg class="piece" viewBox={VIEW} aria-hidden="true">
+                <path class="rim" fill-rule="evenodd" d={f.art.rim} /><path class="hall" d={f.art.hall} />
+                <path class="rack-l" d={f.art.racks.left} /><path class="rack-r" d={f.art.racks.right} /><path class="rack-t" d={f.art.racks.top} />
+                <path class="led" d={f.art.leds} />
+                <path class="slab-l" d={f.art.walls.left} /><path class="slab-r" d={f.art.walls.right} />
+                <path class="pane-l" d={f.art.lit.left} /><path class="pane-r" d={f.art.lit.right} /><path class="pane-dim" d={f.art.dim} />
+                <path class="trim" d={f.art.trim} />
+              </svg>
             </li>
           ))}
           <li class="cap" data-floor={floors.length} style={`--i:${floors.length}`} aria-hidden="true">
-            <img class="piece" src={art(`${p.style}-roof`)} width="800" height="720" alt="" />
+            <svg class="piece" viewBox={VIEW}>
+              <path class="slab-l" d={roof.left} /><path class="slab-r" d={roof.right} /><path class="roof" d={roof.top} />
+              <path class="slab-l" d={plant.left} /><path class="slab-r" d={plant.right} /><path class="roof" d={plant.top} />
+              <ellipse class="fan" cx="-12" cy="-14" rx="9" ry="4.5" /><ellipse class="fan" cx="12" cy="-26" rx="9" ry="4.5" />
+              <path class="mast" d="M60 -6v-58" /><circle class="beacon" cx="60" cy="-66" r="4" />
+            </svg>
           </li>
         </ol>
       </div>
@@ -110,7 +125,7 @@ const last = formatDay(p.days.at(-1)?.[0] ?? '');
 </script>
 
 <style>
-  .page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 36rem); gap: 2rem clamp(2rem, 6vw, 7rem); padding-top: 2rem; align-items: start; }
+  .page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 43rem); gap: 2rem clamp(2rem, 6vw, 7rem); padding-top: 2rem; align-items: start; }
   .about { display: grid; gap: 1.6rem; position: sticky; top: 2rem; }
   dl { display: grid; gap: 0.6rem; }
   dl div { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; }
@@ -119,37 +134,59 @@ const last = formatDay(p.days.at(-1)?.[0] ?? '');
   .related h2 { font-size: 1.15rem; margin-bottom: 0.5rem; }
   .related li { padding-block: 0.25rem; }
 
-  /* Sprites are 800 by 720 with 88px between floors and the ground at y=490. */
-  .tower { --w: 25rem; --step: calc(var(--w) * 0.11); --lift: calc(var(--w) * 0.085); }
-  .panel { position: sticky; top: 0; z-index: 100; padding-block: 0.8rem; background: linear-gradient(var(--dusk) 78%, transparent); min-height: 5.6rem; }
-  .day { font-weight: 600; }
-  .shaft { position: relative; width: var(--w); height: calc(var(--w) * 0.67 + var(--step) * var(--n)); margin-top: 1.5rem; }
+  /* The drawing is 360 units wide, with the building's base centred 130 units down. */
+  .tower { --w: 34rem; --u: calc(var(--w) / 360); --step: calc(var(--u) * 27); --lift: calc(var(--u) * 46); }
+  .panel { position: sticky; top: 0; z-index: 100; padding-block: 0.8rem; background: linear-gradient(rgba(var(--bg-rgb), 0.94) 78%, transparent); min-height: 5.6rem; border-radius: 0 0 12px 12px; padding-inline: 1rem; }
+  .day { font-weight: 650; color: var(--c-tint); }
+  .shaft { position: relative; width: var(--w); height: calc(var(--u) * 215 + var(--step) * var(--n)); margin-top: 1.5rem; }
   .piece {
-    position: absolute; left: 0; width: var(--w); height: auto; pointer-events: none;
-    bottom: calc(var(--w) * -0.0125 + var(--step) * var(--i, 0)); z-index: var(--i, 0);
-    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+    position: absolute; left: 0; width: var(--w); height: auto; pointer-events: none; overflow: visible;
+    bottom: calc(var(--step) * var(--i, 0)); z-index: var(--i, 0);
+    transition: transform 0.5s cubic-bezier(0.2, 1.1, 0.3, 1);
   }
   .plinth { z-index: 0; }
   ol { position: absolute; inset: 0; z-index: 1; }
   .lifted .piece { transform: translateY(calc(var(--lift) * -1)); }
+  .slab-l { fill: var(--c-left); }
+  .slab-r { fill: var(--c-right); }
+  .slab-t { fill: var(--c-ground); }
+  .lane { stroke: #cfdcff; stroke-width: 1.4; stroke-dasharray: 8 10; opacity: 0.4; fill: none; }
+  .green path { stroke: #8a6248; stroke-width: 4; }
+  .green ellipse { fill: #58b585; }
+  .rim, .roof { fill: var(--c-top); }
+  .hall { fill: #0b1130; }
+  .rack-l { fill: #2b3768; }
+  .rack-r { fill: #1b2450; }
+  .rack-t { fill: #4a5a9c; }
+  .led { stroke: #7dffd2; stroke-width: 1.6; fill: none; }
+  .trim { fill: none; stroke: var(--c-top); stroke-width: 1.6; }
+  .pane-l { fill: #ffeec0; }
+  .pane-r { fill: #f3cf95; }
+  .pane-dim { fill: #0a1030; fill-opacity: 0.4; }
+  .fan { fill: var(--c-right); stroke: var(--c-left); stroke-width: 1.4; }
+  .mast { stroke: #c9d4ff; stroke-width: 2; }
+  .beacon { fill: var(--gold); animation: beat 2s ease-in-out infinite; }
+  @keyframes beat { 50% { opacity: 0.25; } }
   button {
-    position: absolute; left: 0; width: min(36rem, 100vw - var(--gutter) * 2); height: var(--step); z-index: calc(60 + var(--i));
+    position: absolute; left: 0; width: min(44rem, 100vw - var(--gutter) * 2); height: var(--step); z-index: calc(60 + var(--i));
     /* Rows line up with the right-hand face of their floor. */
-    bottom: calc(var(--w) * 0.275 + var(--step) * var(--i) + var(--w) * 0.02);
-    display: flex; align-items: center; gap: 1rem; padding: 0 0 0 calc(var(--w) + 0.4rem);
-    background: none; border: 0; cursor: pointer; text-align: left; font-size: 0.9rem; white-space: nowrap;
+    bottom: calc(var(--u) * 84 + var(--step) * var(--i));
+    display: flex; align-items: center; gap: 1rem; padding: 0 0 0 calc(var(--u) * 320);
+    background: none; border: 0; cursor: pointer; text-align: left; font-size: 0.95rem; white-space: nowrap;
   }
   .date { min-width: 6.3rem; }
-  button:hover .date, button[aria-pressed="true"] .date { text-decoration: underline; text-decoration-color: var(--light); text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
+  button:hover .date, button[aria-pressed="true"] .date { text-decoration: underline; text-decoration-color: var(--c-left); text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
   button:focus-visible { outline-offset: -2px; }
   @media (max-width: 72rem) {
     .page { grid-template-columns: 1fr; }
     .about { position: static; }
   }
   @media (max-width: 40rem) {
-    .tower { --w: 15.5rem; }
-    button { font-size: 0.8rem; gap: 0.5rem; padding-left: calc(var(--w) + 0.15rem); }
+    .far { display: none; } .tower { --w: 20.3rem; margin-inline: calc(var(--gutter) * -0.7); }
+    button { font-size: 0.8rem; gap: 0.5rem; padding-left: calc(var(--u) * 296); }
     .count { display: none; }
     .date { min-width: 0; }
   }
+  /* The empty edge of the drawing slides off very narrow screens, and the dates stay on. */
+  @media (max-width: 22rem) { .tower { margin-inline: -3.1rem; } }
 </style>
