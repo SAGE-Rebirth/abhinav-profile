@@ -14,5 +14,5 @@ image=$(sed -n 's/^FROM //p' "$file")
 
 # Only variables that are set reach the container.
 docker run --rm --ipc=host --user root -v "$PWD:/app" -w /app \
-  -e CI -e ASTRO_TELEMETRY_DISABLED=1 -e SITE_URL -e SITE_ENV -e SITE_BASE -e PUBLIC_CONTACT_EMAIL -e GITHUB_TOKEN \
+  -e CI -e ASTRO_TELEMETRY_DISABLED=1 -e SITE_URL -e SITE_ENV -e SITE_BASE -e GITHUB_TOKEN \
   "$image" sh -ec "[ -f node_modules/.package-lock.json ] || npm ci --no-audit --no-fund; $2"

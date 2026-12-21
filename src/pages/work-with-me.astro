@@ -2,38 +2,16 @@
 import Base from '../layouts/Base.astro';
 import { box } from '../lib/iso.ts';
 
-const email = import.meta.env.PUBLIC_CONTACT_EMAIL || '';
 const linkedin = 'https://www.linkedin.com/in/abhipavi/';
 const kinds = [
   {
     id: 'project',
     title: 'Project or proposal',
     blurb: 'You need something built, fixed or moved to the cloud.',
-    ask: [
-      ['What do you need built?', true],
-      ['What does it run on today?', false],
-      ['When do you need it, and is there a budget?', false],
-    ],
   },
-  {
-    id: 'sponsor',
-    title: 'Sponsorship',
-    blurb: 'You want to support the open-source work you see here.',
-    ask: [
-      ['Which project would you like to support?', true],
-      ['What would you like to see happen next?', false],
-    ],
-  },
-  {
-    id: 'invest',
-    title: 'Investment',
-    blurb: 'You see a product in one of these projects.',
-    ask: [
-      ['Which project or idea caught your attention?', true],
-      ['What do you usually invest in, and at what stage?', false],
-    ],
-  },
-] as const;
+  { id: 'sponsor', title: 'Sponsorship', blurb: 'You want to support the open-source work you see here.' },
+  { id: 'invest', title: 'Investment', blurb: 'You see a product in one of these projects.' },
+];
 
 // An empty plot, ready for the next building.
 const plot = box(-100, -100, 100, 100, -16, 0);
@@ -47,8 +25,7 @@ const load = box(-15, -9, 15, 9, 0, 13);
   <div class="wrap page">
     <div class="head">
       <h1 class="shine">Work with me</h1>
-      <p class="lead">Answer a few questions and this page writes the message for you, then opens my LinkedIn so you can send it. Nothing you type is stored here.</p>
-      <p><a class="button quiet" href={linkedin} target="_blank" rel="noopener">Go straight to my LinkedIn</a></p>
+      <p class="lead">Projects, sponsorships and investment all start with a message on LinkedIn.</p>
       <svg class="plot" data-district="cloud" viewBox="-205 -250 410 380" aria-hidden="true">
         <path class="left" d={plot.left} /><path class="right" d={plot.right} /><path class="top" d={plot.top} />
         <path class="mark" d="M-172 0L0 86L172 0L0 -86Z" />
@@ -63,73 +40,28 @@ const load = box(-15, -9, 15, 9, 0, 13);
         </g>
       </svg>
     </div>
-    <form data-linkedin={linkedin}>
-      <fieldset>
-        <legend>What is this about?</legend>
-        <div class="kinds">
-          {kinds.map((k, i) => (
-            <label class="kind">
-              <input type="radio" name="kind" value={k.id} data-title={k.title} checked={i === 0} />
-              <span><strong>{k.title}</strong><span class="soft">{k.blurb}</span></span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      {kinds.map((k, n) => (
-        <fieldset data-kind={k.id} hidden={n > 0} disabled={n > 0}>
-          <legend class="sr">{k.title}</legend>
-          {k.ask.map(([q, required], i) => (
-            <div class="field">
-              <label for={`${k.id}-${i}`}>{q}</label>
-              <textarea id={`${k.id}-${i}`} name={`${k.id}-${i}`} rows={i ? 2 : 4} maxlength="2000" required={required}></textarea>
-            </div>
-          ))}
-        </fieldset>
-      ))}
-      <fieldset class="pair">
-        <legend class="sr">About you</legend>
-        <div class="field"><label for="name">Your name</label><input id="name" name="name" autocomplete="name" maxlength="120" required /></div>
-        <div class="field"><label for="reply">Email or profile link, so I can reply</label><input id="reply" name="reply" maxlength="200" required /></div>
-      </fieldset>
-      <p><button class="button" type="submit">Write it and open LinkedIn</button></p>
-      <p role="status"></p>
-      <div class="result" hidden>
-        <div class="field"><label for="brief-text">Your message</label><textarea id="brief-text" rows="10" readonly></textarea></div>
-        <p class="send">
-          {email && <a class="button" data-mail={email} href={`mailto:${email}`}>Open in email</a>}
-          <a class:list={['button', { quiet: email }]} href={linkedin} target="_blank" rel="noopener">Open my LinkedIn</a>
-          <button class="button quiet" type="button" data-copy>Copy message</button>
-        </p>
-      </div>
-      <noscript><p>This form needs JavaScript. You can also <a href={linkedin}>message me on LinkedIn</a>.</p></noscript>
-    </form>
+    <section class="open" aria-labelledby="open-to">
+      <h2 id="open-to">What I'm open to</h2>
+      <ul>
+        {kinds.map((k) => (
+          <li id={k.id}><strong>{k.title}</strong><span class="soft">{k.blurb}</span></li>
+        ))}
+      </ul>
+      <p><a class="button" href={linkedin} target="_blank" rel="noopener">Message me on LinkedIn</a></p>
+      <p class="soft">Say which of these it is about, and I'll reply there.</p>
+    </section>
   </div>
 </Base>
-
-<script>
-  import { mountBrief } from '../scripts/brief.ts';
-  const form = document.querySelector('form');
-  if (form) mountBrief(form);
-</script>
 
 <style>
   .page { --copper: var(--gold); display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 2.5rem clamp(2rem, 7vw, 8rem); padding-top: 2rem; align-items: start; }
   .head { display: grid; gap: 1rem; }
-  form { display: grid; gap: 1.8rem; padding: clamp(1.2rem, 3vw, 2.4rem); border-radius: 20px; background: linear-gradient(155deg, rgba(43, 64, 120, 0.55), rgba(13, 19, 48, 0.8) 55%); }
-  legend { font-weight: 600; font-size: 1.15rem; margin-bottom: 0.8rem; padding: 0; }
-  .kinds { display: grid; }
-  .kind { display: grid; grid-template-columns: auto 1fr; gap: 1rem; padding-block: 0.9rem; border-top: 1px solid var(--line); cursor: pointer; align-items: start; }
-  .kind input { width: 1.25rem; height: 1.25rem; margin: 0.2rem 0 0; accent-color: var(--copper); }
-  .kind span span { display: block; }
-  .kind:has(input:checked) strong { text-decoration: underline; text-decoration-color: var(--copper); text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
-  .field { display: grid; gap: 0.4rem; margin-bottom: 1.1rem; }
-  .field label { font-weight: 560; }
-  .field input, .field textarea { width: 100%; min-height: 3rem; padding: 0.7rem 0.9rem; background: rgba(6, 9, 26, 0.7); border: 1px solid #6d7db8; border-radius: 10px; resize: vertical; }
-  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; align-items: end; }
-  .send { display: flex; flex-wrap: wrap; gap: 0.8rem; }
-  fieldset[hidden], .result[hidden] { display: none; }
+  .open { display: grid; gap: 1.2rem; padding: clamp(1.2rem, 3vw, 2.4rem); border-radius: 20px; background: linear-gradient(155deg, rgba(43, 64, 120, 0.55), rgba(13, 19, 48, 0.8) 55%); }
+  .open h2 { font-size: 1.15rem; margin: 0; }
+  .open ul { list-style: none; margin: 0; padding: 0; }
+  .open li { display: grid; gap: 0.2rem; padding-block: 0.9rem; border-top: 1px solid var(--line); scroll-margin-top: 6rem; }
+  .open li:target strong { text-decoration: underline; text-decoration-color: var(--copper); text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
   @media (max-width: 60rem) { .page { grid-template-columns: 1fr; } }
-  @media (max-width: 40rem) { .pair { grid-template-columns: 1fr; } }
   .plot { width: min(100%, 27rem); height: auto; margin-top: 1rem; overflow: visible; }
   .plot .top { fill: var(--c-ground); }
   .plot .left { fill: var(--c-left); }

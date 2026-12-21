@@ -112,22 +112,14 @@ test('picking a floor opens the tower there and links to that day', async ({ pag
   );
 });
 
-test('the message form asks what fits, checks answers and writes the message', async ({ page }) => {
+test('Work with me sends visitors to LinkedIn', async ({ page }) => {
   await page.goto('work-with-me/#sponsor');
-  await expect(page.getByLabel('Which project would you like to support?')).toBeVisible();
-  await expect(page.getByLabel('What do you need built?')).toBeHidden();
-  const write = page.getByRole('button', { name: 'Write it and open LinkedIn' });
-  await write.click();
-  await expect(page.getByLabel('Your message')).toBeHidden();
-  await page.getByLabel('Which project would you like to support?').fill('OpenML');
-  await page.getByLabel('Your name').fill('Asha');
-  await page.getByLabel(/so I can reply/).fill('asha@example.com');
-  await page.context().route('https://www.linkedin.com/**', (route) => route.fulfill({ body: 'LinkedIn' }));
-  const linkedin = page.context().waitForEvent('page');
-  await write.click();
-  expect((await linkedin).url()).toBe('https://www.linkedin.com/in/abhipavi/');
-  await expect(page.getByLabel('Your message')).toHaveValue(/Sponsorship[\s\S]*Asha[\s\S]*OpenML/);
-  await expect(page.getByRole('status')).not.toBeEmpty();
+  await expect(page.locator('#sponsor')).toContainText('Sponsorship');
+  await expect(page.getByRole('link', { name: 'Message me on LinkedIn' })).toHaveAttribute(
+    'href',
+    'https://www.linkedin.com/in/abhipavi/',
+  );
+  await expect(page.locator('form, textarea')).toHaveCount(0);
 });
 
 test('with reduced motion the city follows the hole without a pinned scroll', async ({ browser }) => {

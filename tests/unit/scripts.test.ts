@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { countByDay } from '../../scripts/github.ts';
 import { suggest } from '../../scripts/suggest.ts';
 import { buildNetwork } from '../../src/lib/network.ts';
-import { composeBrief, mailto } from '../../src/scripts/brief.ts';
 
 describe('countByDay', () => {
   it('groups by UTC day and sorts', () => {
@@ -22,26 +21,6 @@ describe('suggest', () => {
   });
   it('still gives a field when there are no topics', () => {
     expect(suggest('x', []).domains).toEqual(['devops']);
-  });
-});
-
-describe('brief', () => {
-  it('leaves out unanswered questions', () => {
-    const text = composeBrief({
-      kind: 'Sponsorship',
-      name: ' Asha ',
-      reply: 'a@b.c',
-      answers: [
-        ['Which?', 'OpenML'],
-        ['Next?', '  '],
-      ],
-    });
-    expect(text).toBe('Sponsorship\n\nFrom: Asha\nReply to: a@b.c\n\nWhich?\nOpenML');
-  });
-  it('keeps typed text from adding email headers', () => {
-    expect(mailto('me@x.y', 'Hi', 'a&cc=evil@x.y\nb')).toBe(
-      'mailto:me@x.y?subject=Hi&body=a%26cc%3Devil%40x.y%0Ab',
-    );
   });
 });
 
