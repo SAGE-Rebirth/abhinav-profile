@@ -75,7 +75,6 @@ jobs:
         run: bash .github/scripts/in-image.sh app 'npm run build'
         env:
           PUBLIC_CONTACT_EMAIL: ${{ vars.PUBLIC_CONTACT_EMAIL }}
-          PUBLIC_FORM_ID: ${{ vars.PUBLIC_FORM_ID }}
       - name: Build the dev site
         id: dev
         continue-on-error: true # a broken branch must never hold up the live site

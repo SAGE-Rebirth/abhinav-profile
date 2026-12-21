@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { countByDay } from '../../scripts/github.ts';
 import { suggest } from '../../scripts/suggest.ts';
 import { buildNetwork } from '../../src/lib/network.ts';
-import { composeBrief, mailto, sendBrief } from '../../src/scripts/brief.ts';
+import { composeBrief, mailto } from '../../src/scripts/brief.ts';
 
 describe('countByDay', () => {
   it('groups by UTC day and sorts', () => {
@@ -58,55 +58,5 @@ describe('neural network', () => {
   });
   it('fits the space the shader reserves for cells', () => {
     expect(buildNetwork(6, 6).cells.length).toBeLessThanOrEqual(48);
-  });
-});
-
-describe('sendBrief', () => {
-  const out = { subject: 'Sponsorship', name: ' Asha ', reply: 'asha@example.com ', message: 'Hello' };
-  const answer =
-    (body: unknown, ok = true) =>
-    async () =>
-      ({ ok, json: async () => body }) as Response;
-
-  it('posts the message to FormSubmit, with the visitor as Reply-To', async () => {
-    let url = '';
-    let sent: Record<string, string> = {};
-    const post = (async (u: string, init: RequestInit) => {
-      url = u;
-      sent = JSON.parse(String(init.body));
-      return answer({ success: 'true' })();
-    }) as typeof fetch;
-    expect(await sendBrief('a1b2c3', out, post)).toBe(true);
-    expect(url).toBe('https://formsubmit.co/ajax/a1b2c3');
-    expect(sent).toMatchObject({
-      _subject: 'Portfolio: Sponsorship',
-      name: 'Asha',
-      message: 'Hello',
-      _replyto: 'asha@example.com',
-    });
-  });
-  it('leaves out Reply-To when the visitor gave a profile link', async () => {
-    let sent: Record<string, string> = {};
-    const post = (async (_: string, init: RequestInit) => {
-      sent = JSON.parse(String(init.body));
-      return answer({ success: 'true' })();
-    }) as typeof fetch;
-    await sendBrief('a1b2c3', { ...out, reply: 'https://linkedin.com/in/asha' }, post);
-    expect(sent._replyto).toBeUndefined();
-  });
-  it('reports failure when FormSubmit refuses, errors or is unreachable', async () => {
-    expect(await sendBrief('a1b2c3', out, answer({ success: 'false' }) as typeof fetch)).toBe(false);
-    expect(await sendBrief('a1b2c3', out, answer({}, false) as typeof fetch)).toBe(false);
-    expect(
-      await sendBrief('a1b2c3', out, (async () => {
-        throw new Error('offline');
-      }) as typeof fetch),
-    ).toBe(false);
-  });
-  it('never builds a URL from a malformed code', async () => {
-    const post = (async () => {
-      throw new Error('must not be called');
-    }) as typeof fetch;
-    expect(await sendBrief('../x?y', out, post)).toBe(false);
   });
 });

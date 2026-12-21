@@ -3,8 +3,6 @@ import Base from '../layouts/Base.astro';
 import { box } from '../lib/iso.ts';
 
 const email = import.meta.env.PUBLIC_CONTACT_EMAIL || '';
-/** FormSubmit's code for the owner's inbox. Without it, the form writes the message for the visitor to send. */
-const relay = import.meta.env.PUBLIC_FORM_ID || '';
 const kinds = [
   {
     id: 'project',
@@ -63,7 +61,7 @@ const load = box(-15, -9, 15, 9, 0, 13);
         </g>
       </svg>
     </div>
-    <form data-send={relay || undefined}>
+    <form>
       <fieldset>
         <legend>What is this about?</legend>
         <div class="kinds">
@@ -91,9 +89,7 @@ const load = box(-15, -9, 15, 9, 0, 13);
         <div class="field"><label for="name">Your name</label><input id="name" name="name" autocomplete="name" maxlength="120" required /></div>
         <div class="field"><label for="reply">Email or profile link, so I can reply</label><input id="reply" name="reply" maxlength="200" required /></div>
       </fieldset>
-      <div class="trap" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label></div>
-      <p><button class="button" type="submit">{relay ? 'Send message' : 'Write my message'}</button></p>
-      {relay && <p class="soft small">Sent through FormSubmit, which emails it to me.</p>}
+      <p><button class="button" type="submit">Write my message</button></p>
       <p role="status"></p>
       <div class="result" hidden>
         <div class="field"><label for="brief-text">Your message</label><textarea id="brief-text" rows="10" readonly></textarea></div>
@@ -130,8 +126,6 @@ const load = box(-15, -9, 15, 9, 0, 13);
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; align-items: end; }
   .send { display: flex; flex-wrap: wrap; gap: 0.8rem; }
   fieldset[hidden], .result[hidden] { display: none; }
-  .trap { position: absolute; left: -100vw; width: 1px; height: 1px; overflow: hidden; }
-  .small { font-size: 0.85rem; margin-top: -1.2rem; }
   @media (max-width: 60rem) { .page { grid-template-columns: 1fr; } }
   @media (max-width: 40rem) { .pair { grid-template-columns: 1fr; } }
   .plot { width: min(100%, 27rem); height: auto; margin-top: 1rem; overflow: visible; }
