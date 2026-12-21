@@ -3,14 +3,19 @@ import Base from '../layouts/Base.astro';
 import { box } from '../lib/iso.ts';
 
 const linkedin = 'https://www.linkedin.com/in/abhipavi/';
+// Each kind keeps its id, so links such as work-with-me/#sponsor still land.
 const kinds = [
-  {
-    id: 'project',
-    title: 'Project or proposal',
-    blurb: 'You need something built, fixed or moved to the cloud.',
-  },
-  { id: 'sponsor', title: 'Sponsorship', blurb: 'You want to support the open-source work you see here.' },
-  { id: 'invest', title: 'Investment', blurb: 'You see a product in one of these projects.' },
+  { id: 'freelance', title: 'Freelance' },
+  { id: 'project', title: 'Collaboration' },
+  { id: 'sponsor', title: 'Sponsorship' },
+  { id: 'invest', title: 'Investment' },
+];
+// Shown one after another, after "Let's build".
+const builds = [
+  'your cloud platform.',
+  'a pipeline that ships daily.',
+  'an AI agent that works.',
+  'something together.',
 ];
 
 // An empty plot, ready for the next building.
@@ -40,15 +45,20 @@ const load = box(-15, -9, 15, 9, 0, 13);
         </g>
       </svg>
     </div>
-    <section class="open" aria-labelledby="open-to">
-      <h2 id="open-to">What I'm open to</h2>
-      <ul>
-        {kinds.map((k) => (
-          <li id={k.id}><strong>{k.title}</strong><span class="soft">{k.blurb}</span></li>
-        ))}
+    <section class="invite" aria-labelledby="invite-title">
+      <p class="status"><span class="dot" aria-hidden="true"></span>Open for freelance and collabs</p>
+      <h2 id="invite-title" class="build">
+        <span class="sr">Let's build your cloud platform, a pipeline, an AI agent or something together.</span>
+        <span aria-hidden="true">Let's build</span>
+        <span class="words" aria-hidden="true" style={`--n: ${builds.length}`}>
+          {builds.map((w, i) => <span style={`--i: ${i}`}>{w}</span>)}
+        </span>
+      </h2>
+      <ul class="chips">
+        {kinds.map((k, i) => <li id={k.id} style={`--i: ${i}`}>{k.title}</li>)}
       </ul>
       <p><a class="button" href={linkedin} target="_blank" rel="noopener">Message me on LinkedIn</a></p>
-      <p class="soft">Say which of these it is about, and I'll reply there.</p>
+      <p class="soft">Tell me what you have in mind, and I'll reply there.</p>
     </section>
   </div>
 </Base>
@@ -56,11 +66,25 @@ const load = box(-15, -9, 15, 9, 0, 13);
 <style>
   .page { --copper: var(--gold); display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 2.5rem clamp(2rem, 7vw, 8rem); padding-top: 2rem; align-items: start; }
   .head { display: grid; gap: 1rem; }
-  .open { display: grid; gap: 1.2rem; padding: clamp(1.2rem, 3vw, 2.4rem); border-radius: 20px; background: linear-gradient(155deg, rgba(43, 64, 120, 0.55), rgba(13, 19, 48, 0.8) 55%); }
-  .open h2 { font-size: 1.15rem; margin: 0; }
-  .open ul { list-style: none; margin: 0; padding: 0; }
-  .open li { display: grid; gap: 0.2rem; padding-block: 0.9rem; border-top: 1px solid var(--line); scroll-margin-top: 6rem; }
-  .open li:target strong { text-decoration: underline; text-decoration-color: var(--copper); text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
+  .invite { position: relative; overflow: hidden; display: grid; gap: 1.4rem; padding: clamp(1.4rem, 3.5vw, 2.8rem); border-radius: 20px; background: linear-gradient(155deg, rgba(43, 64, 120, 0.55), rgba(13, 19, 48, 0.8) 55%); }
+  /* A slow sweep of light across the card, like a lit sign. */
+  .invite::before { content: ''; position: absolute; inset: -40% -60%; background: linear-gradient(105deg, transparent 42%, rgba(255, 212, 94, 0.09) 50%, transparent 58%); animation: sweep 7s ease-in-out infinite; pointer-events: none; }
+  @keyframes sweep { from { transform: translateX(-35%); } to { transform: translateX(35%); } }
+  .status { display: inline-flex; align-items: center; gap: 0.65rem; justify-self: start; margin: 0; padding: 0.35rem 0.9rem 0.35rem 0.75rem; border: 1px solid rgba(98, 214, 160, 0.45); border-radius: 999px; color: #b9f3d6; font-weight: 560; }
+  .dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: #62d6a0; animation: ping 2.2s ease-out infinite; }
+  @keyframes ping { from { box-shadow: 0 0 0 0 rgba(98, 214, 160, 0.7); } to { box-shadow: 0 0 0 0.7rem rgba(98, 214, 160, 0); } }
+  .build { display: grid; margin: 0; font-size: clamp(1.7rem, 3.4vw, 2.7rem); line-height: 1.15; letter-spacing: -0.02em; }
+  .words { display: grid; overflow: hidden; color: var(--gold); }
+  /* All phrases share one cell; each rises in, holds, and leaves in turn. Without motion, the first stays. */
+  .words span { grid-area: 1 / 1; opacity: 0; animation: word calc(var(--n) * 3s) calc(var(--i) * 3s) infinite both; }
+  .words span:first-child { opacity: 1; }
+  @keyframes word { 0% { opacity: 0; transform: translateY(70%); } 4%, 21% { opacity: 1; transform: none; } 25%, 100% { opacity: 0; transform: translateY(-70%); } }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+  .chips li { padding: 0.45rem 0.95rem; border-radius: 999px; background: rgba(9, 14, 38, 0.7); border: 1px solid var(--line); scroll-margin-top: 6rem; animation: bob 3.2s ease-in-out calc(var(--i) * -0.8s) infinite alternate; }
+  .chips li:target { border-color: var(--gold); color: var(--gold); }
+  @keyframes bob { from { transform: translateY(0); } to { transform: translateY(-5px); } }
+  .invite > p { margin: 0; position: relative; }
+  @media (prefers-reduced-motion: reduce) { .invite::before { display: none; } }
   @media (max-width: 60rem) { .page { grid-template-columns: 1fr; } }
   .plot { width: min(100%, 27rem); height: auto; margin-top: 1rem; overflow: visible; }
   .plot .top { fill: var(--c-ground); }

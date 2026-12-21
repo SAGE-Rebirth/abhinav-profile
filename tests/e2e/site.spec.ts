@@ -115,6 +115,7 @@ test('picking a floor opens the tower there and links to that day', async ({ pag
 test('Work with me sends visitors to LinkedIn', async ({ page }) => {
   await page.goto('work-with-me/#sponsor');
   await expect(page.locator('#sponsor')).toContainText('Sponsorship');
+  await expect(page.getByText('Open for freelance and collabs')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Message me on LinkedIn' })).toHaveAttribute(
     'href',
     'https://www.linkedin.com/in/abhipavi/',
