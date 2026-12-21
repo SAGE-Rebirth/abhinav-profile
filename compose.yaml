@@ -7,6 +7,7 @@ x-app: &app
     SITE_BASE: ${SITE_BASE:-/abhinav-profile/}
     SITE_ENV: ${SITE_ENV:-prod}
     PUBLIC_CONTACT_EMAIL: ${PUBLIC_CONTACT_EMAIL:-}
+    PUBLIC_FORM_ID: ${PUBLIC_FORM_ID:-}
     GITHUB_TOKEN: ${GITHUB_TOKEN:-}
   volumes:
     - .:/app

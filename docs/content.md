@@ -38,4 +38,5 @@ Delete its file in `src/data/projects/`, add the name to `src/data/held.json`, a
 - Domain page text: `src/lib/domains.ts`
 - Form questions: `src/pages/work-with-me.astro`
 - Badges: `src/data/badges.json`
-- Contact email: in the repository's settings, add an Actions variable named `PUBLIC_CONTACT_EMAIL`. It becomes public. Without it, the form offers LinkedIn only.
+- Sending messages: the form posts through [FormSubmit](https://formsubmit.co), which emails each message to the owner. Its random code for the inbox goes in an Actions variable named `PUBLIC_FORM_ID`, so the address itself never appears on the site. Without it, the form writes the message for the visitor to copy or send on LinkedIn.
+- Contact email: in the repository's settings, add an Actions variable named `PUBLIC_CONTACT_EMAIL`. It becomes public. It adds an "Open in email" button.

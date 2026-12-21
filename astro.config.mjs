@@ -18,7 +18,7 @@ export default defineConfig({
         "default-src 'none'",
         "img-src 'self' data:",
         "font-src 'self'",
-        "connect-src 'self'",
+        "connect-src 'self' https://formsubmit.co", // the message form
         "manifest-src 'self'",
         "worker-src 'self'",
         "base-uri 'none'",
