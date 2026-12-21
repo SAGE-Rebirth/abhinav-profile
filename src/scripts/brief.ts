@@ -47,7 +47,7 @@ export function mountBrief(form: HTMLFormElement) {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(output.value);
-      status.textContent = 'Copied. Paste it into your message to me.';
+      status.textContent = 'Copied. Paste it into a message to me on LinkedIn.';
     } catch {
       output.focus();
       output.select();
@@ -70,6 +70,8 @@ export function mountBrief(form: HTMLFormElement) {
     });
     if (mail?.dataset.mail) mail.href = mailto(mail.dataset.mail, title, output.value);
     result.hidden = false;
+    // Opened right away, while the click still counts, or the browser blocks the new tab.
+    if (form.dataset.linkedin) window.open(form.dataset.linkedin, '_blank', 'noopener');
     void copy();
     result.scrollIntoView({ block: 'nearest' });
   });

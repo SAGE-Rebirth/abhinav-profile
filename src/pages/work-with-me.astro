@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import { box } from '../lib/iso.ts';
 
 const email = import.meta.env.PUBLIC_CONTACT_EMAIL || '';
+const linkedin = 'https://www.linkedin.com/in/abhipavi/';
 const kinds = [
   {
     id: 'project',
@@ -46,7 +47,8 @@ const load = box(-15, -9, 15, 9, 0, 13);
   <div class="wrap page">
     <div class="head">
       <h1 class="shine">Work with me</h1>
-      <p class="lead">Answer a few questions and this page writes the message for you. You send it yourself, so nothing you type is stored here.</p>
+      <p class="lead">Answer a few questions and this page writes the message for you, then opens my LinkedIn so you can send it. Nothing you type is stored here.</p>
+      <p><a class="button quiet" href={linkedin} target="_blank" rel="noopener">Go straight to my LinkedIn</a></p>
       <svg class="plot" data-district="cloud" viewBox="-205 -250 410 380" aria-hidden="true">
         <path class="left" d={plot.left} /><path class="right" d={plot.right} /><path class="top" d={plot.top} />
         <path class="mark" d="M-172 0L0 86L172 0L0 -86Z" />
@@ -61,7 +63,7 @@ const load = box(-15, -9, 15, 9, 0, 13);
         </g>
       </svg>
     </div>
-    <form>
+    <form data-linkedin={linkedin}>
       <fieldset>
         <legend>What is this about?</legend>
         <div class="kinds">
@@ -89,17 +91,17 @@ const load = box(-15, -9, 15, 9, 0, 13);
         <div class="field"><label for="name">Your name</label><input id="name" name="name" autocomplete="name" maxlength="120" required /></div>
         <div class="field"><label for="reply">Email or profile link, so I can reply</label><input id="reply" name="reply" maxlength="200" required /></div>
       </fieldset>
-      <p><button class="button" type="submit">Write my message</button></p>
+      <p><button class="button" type="submit">Write it and open LinkedIn</button></p>
       <p role="status"></p>
       <div class="result" hidden>
         <div class="field"><label for="brief-text">Your message</label><textarea id="brief-text" rows="10" readonly></textarea></div>
         <p class="send">
           {email && <a class="button" data-mail={email} href={`mailto:${email}`}>Open in email</a>}
-          <a class:list={['button', { quiet: email }]} href="https://www.linkedin.com/in/abhipavi/" target="_blank" rel="noopener">Open my LinkedIn</a>
+          <a class:list={['button', { quiet: email }]} href={linkedin} target="_blank" rel="noopener">Open my LinkedIn</a>
           <button class="button quiet" type="button" data-copy>Copy message</button>
         </p>
       </div>
-      <noscript><p>This form needs JavaScript. You can also <a href="https://www.linkedin.com/in/abhipavi/">message me on LinkedIn</a>.</p></noscript>
+      <noscript><p>This form needs JavaScript. You can also <a href={linkedin}>message me on LinkedIn</a>.</p></noscript>
     </form>
   </div>
 </Base>
